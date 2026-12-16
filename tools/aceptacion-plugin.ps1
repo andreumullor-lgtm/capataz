@@ -66,6 +66,12 @@ foreach ($slug in $nombres.Keys) {
     if (-not $okDeny) { Falla "$slug (hoja) puede lanzar subagentes" }
   }
 }
+# Direccion y jefes: primera regla deny '*' y permiso para jefes y comites (filtro por departamento)
+foreach ($slug in @($nombres.Keys | Where-Object { $_ -eq 'direccion' -or $_ -like 'jefe-*' })) {
+  $pp = @($ocj.agents.$slug.permissions)
+  if ($pp.Count -lt 3 -or $pp[0].resource -ne '*' -or $pp[0].effect -ne 'deny') { Falla "$slug sin filtro de subagentes (primera regla deny '*')" ; continue }
+  foreach ($r in @('jefe-*', 'comite-*')) { if (@($pp | Where-Object { $_.resource -eq $r -and $_.effect -eq 'allow' }).Count -eq 0) { Falla "$slug no puede lanzar $r" } }
+}
 foreach ($k in $ocj.agents.PSObject.Properties.Name) { if (-not $nombres.ContainsKey($k)) { Falla "opencode.json cita '$k', que no es un agente del plugin" } }
 
 # Verificacion adicional con js-yaml, si esta disponible (opcional)

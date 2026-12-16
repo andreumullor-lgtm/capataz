@@ -4,7 +4,7 @@ Fecha: 2026-11-28.
 
 ## Árbol: Dirección > jefes > ramas > agentes
 
-- `direccion` (primary; punto de entrada; actúa directamente y puede llamar a cualquier agente, jefe o comité)
+- `direccion` (primary; punto de entrada; actúa directamente y solo lanza jefes y comités; los jefes lanzan los agentes de sus ramas)
   - `jefe-d01-direccion` (subagent; D01 Dirección y estrategia; activo)
     - Rama `Coordinacion y cambio` (activa)
       - `change-management-consultant`

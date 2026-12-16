@@ -71,6 +71,7 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 
 ## Cambios
 
+- **0.5.0**: filtro por departamento: `direccion` solo lanza jefes y comités, y cada jefe solo sus ramas, otros jefes y comités (permisos `subagent` en `opencode.json`). Los comités siguen viendo todo el catálogo.
 - **0.4.0**: los especialistas (catálogo y extras) no pueden lanzar subagentes (permiso `subagent` denegado en `opencode.json`); los agentes de reserva no se instalan por defecto (`-ConReserva`); el instalador fusiona el bloque `agents` en el `opencode.json` existente y guarda la versión; el control de arranque avisa si los agentes instalados están desactualizados; nuevo `secrets-credential-hygiene-engineer`.
 - **0.3.0**: soporte de macOS y Linux con PowerShell 7 (`scripts/comun.ps1`); agentes personales al pack opcional `extras` (`-ConExtras`); README en inglés.
 - **0.2.6**: la prueba de aceptación vuelve a pasar (agentes siempre en LF; recuento real de 321 agentes).

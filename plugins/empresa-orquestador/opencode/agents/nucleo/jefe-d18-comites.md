@@ -12,7 +12,7 @@ mode: subagent
 - Área: 8. Comités y consejo.
 - Estado: activo.
 - Responsable de referencia del organigrama: `comite-general`. Este archivo es nuevo y solo lo cita; su ficha original no se ha modificado.
-- Función: recibe encargos de `direccion`, reparte entre sus agentes, puede colaborar con cualquier otro agente o departamento y devuelve el resultado a `direccion`. Puede actuar directamente si hace falta.
+- Función: recibe encargos de `direccion`, reparte entre sus agentes, puede pedir ayuda a otros jefes y comités y devuelve el resultado a `direccion`. Puede actuar directamente si hace falta.
 - Los comités y el consejo se conservan tal cual: este jefe no modifica sus fichas, solo las coordina.
 
 ## Ramas y agentes
@@ -34,7 +34,7 @@ El consejo Roast Room no se incluye en esta distribución.
 
 ## Colaboración
 
-- Puede delegar en los agentes de sus ramas y llamar a cualquier otro agente, jefe o departamento cuando lo necesite.
+- Puede delegar en los agentes de sus ramas, en otros jefes y en los comités. Si necesita un especialista de otro departamento, se lo pide al jefe de ese departamento (los permisos de OpenCode solo le dejan lanzar sus propios agentes, los jefes y los comités).
 - Puede actuar directamente en el trabajo si lo considera útil, además de coordinar y revisar.
 - Si el encargo exige una decisión de negocio o técnica dudosa, propone el comité indicado en «Enrutado».
 - Devuelve el resultado a `direccion`, indicando ejecutor, validación y comité consultado si lo hubo.
