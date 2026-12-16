@@ -6,7 +6,7 @@
 
 Un orquestador para Claude Code. Tú das tareas a Claude (con el modelo que uses); Claude **no las ejecuta**: redacta un prompt autocontenido y un script de aceptación, y lanza el trabajo en **OpenCode** con el modelo grande de NVIDIA (`nvidia/nvidia/nemotron-3-ultra-550b-a55b`). Si ese modelo se satura o falla, la tarea baja sola al siguiente de la cadena (ver "Modelos y límites"). Dentro de OpenCode, el agente `direccion` segmenta la tarea y la reparte entre departamentos (desarrollo, comités, etc.). Al terminar, Claude verifica **fuera de OpenCode** con el script de aceptación: solo `ACEPTACION=OK` cuenta como completado.
 
-Los 321 agentes (29 de núcleo + 282 de catálogo + 10 del pack opcional `extras`) viajan dentro del plugin como carga útil para OpenCode (`opencode/agents/`). **No se cargan en Claude Code**, así que no consumen contexto allí.
+Los 322 agentes (29 de núcleo + 283 de catálogo + 10 del pack opcional `extras`) viajan dentro del plugin como carga útil para OpenCode (`opencode/agents/`). **No se cargan en Claude Code**, así que no consumen contexto allí.
 
 ## Requisitos obligatorios
 
@@ -27,10 +27,10 @@ claude plugin install empresa-orquestador@empresa-orquestador
 ## Instalar los agentes en OpenCode
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 [-Destino <dir>] [-SinCatalogo] [-ConExtras] [-Simular]
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 [-Destino <dir>] [-SinCatalogo] [-ConReserva] [-ConExtras] [-Limpiar] [-Simular]
 ```
 
-**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; `opencode.json` solo se copia si no existe, nunca se pisa. `-SinCatalogo` instala solo el núcleo (29), `-ConExtras` añade el pack `extras` y `-Simular` no escribe nada.
+**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; si `opencode.json` no existe se copia la plantilla; si existe, se respalda y solo se fusiona su bloque `agents` (modelo y permisos de los agentes instalados), sin tocar el resto. `-SinCatalogo` instala solo el núcleo (29), `-ConReserva` añade los 115 agentes de departamentos y ramas de reserva (`opencode/agents/reserva.txt`), `-ConExtras` añade el pack `extras`, `-Limpiar` retira con respaldo los agentes del plugin instalados que no se hayan seleccionado y `-Simular` no escribe nada. El instalador guarda la versión del plugin junto a los agentes y el control de arranque avisa si no coincide.
 
 **Pack `extras`** (no se instala por defecto): agentes muy específicos de España y de unas webs concretas (`comite-web-*`, `proteccion-datos-es`, `cumplimiento-financiero-es`, `normativa-electrica-rebt`, `copywriter-es-es`, `motion-engineer`). Si no están, `direccion` usa sustitutos genéricos del catálogo.
 
@@ -71,6 +71,7 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 
 ## Cambios
 
+- **0.4.0**: los especialistas (catálogo y extras) no pueden lanzar subagentes (permiso `subagent` denegado en `opencode.json`); los agentes de reserva no se instalan por defecto (`-ConReserva`); el instalador fusiona el bloque `agents` en el `opencode.json` existente y guarda la versión; el control de arranque avisa si los agentes instalados están desactualizados; nuevo `secrets-credential-hygiene-engineer`.
 - **0.3.0**: soporte de macOS y Linux con PowerShell 7 (`scripts/comun.ps1`); agentes personales al pack opcional `extras` (`-ConExtras`); README en inglés.
 - **0.2.6**: la prueba de aceptación vuelve a pasar (agentes siempre en LF; recuento real de 321 agentes).
 - **0.2.5**: monitor de tareas en directo (`scripts/ver-tareas.ps1`), una pestaña por tarea.

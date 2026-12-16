@@ -140,7 +140,19 @@ function Obtener-Estado {
 
 try {
   $e = Obtener-Estado
-  if ($e.ok) { exit 0 }
+  if ($e.ok) {
+    # Aviso (no bloquea) si los agentes instalados en OpenCode son de otra version del plugin.
+    try {
+      $vPlugin = (Get-Content -Raw -LiteralPath (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
+      $fV = Join-Path (Join-Path (Config-OpenCode) 'agents') '.empresa-orquestador-version'
+      $vInst = if (Test-Path -LiteralPath $fV) { (Get-Content -Raw -LiteralPath $fV).Trim() } else { 'desconocida' }
+      if (-not $SimularResultado -and $vPlugin -and $vInst -ne $vPlugin) {
+        $av = 'AVISO empresa-orquestador: los agentes instalados en OpenCode son de la version ' + (Limpiar $vInst 40) + ' y el plugin es la ' + (Limpiar $vPlugin 40) + '. Propon al usuario reinstalarlos con scripts/instalar-agentes-opencode.ps1 (modifica su configuracion de OpenCode; pide permiso). Se puede seguir trabajando.'
+        Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $av + '"}}')
+      }
+    } catch { }
+    exit 0
+  }
   $mot = Limpiar $e.motivo 300
   $txt = 'BLOQUEO empresa-orquestador: requisitos no cumplidos (' + $mot + '). No uses la skill orquestar-con-opencode ni lances oc-tarea.ps1 hasta resolverlo. Informa al usuario de que necesita OpenCode instalado, la API de NVIDIA funcionando y los agentes instalados en OpenCode (ver README, seccion Requisitos obligatorios).'
   Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $txt + '"}}')

@@ -8,11 +8,21 @@
   "providers": {
     "nvidia": {
       "models": {
-        "nvidia/nemotron-3-ultra-550b-a55b": { "name": "Nemotron 3 Ultra" },
-        "nvidia/nemotron-3.5-super-vl-120b-a12b": { "name": "Nemotron 3.5 Super VL" },
-        "nvidia/nemotron-3.5-lightning-30b-a3b": { "name": "Nemotron 3.5 Lightning" },
-        "z-ai/glm-5.3-flash": { "name": "GLM-5.3 Flash" },
-        "minimaxai/minimax-m3.1-flash": { "name": "MiniMax M3.1 Flash" }
+        "nvidia/nemotron-3-ultra-550b-a55b": {
+          "name": "Nemotron 3 Ultra"
+        },
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+          "name": "Nemotron 3.5 Super VL"
+        },
+        "nvidia/nemotron-3.5-lightning-30b-a3b": {
+          "name": "Nemotron 3.5 Lightning"
+        },
+        "z-ai/glm-5.3-flash": {
+          "name": "GLM-5.3 Flash"
+        },
+        "minimaxai/minimax-m3.1-flash": {
+          "name": "MiniMax M3.1 Flash"
+        }
       }
     },
     "ollama": {
@@ -65,323 +75,3010 @@
     }
   },
   "agents": {
-    "threat-intelligence-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d12-medios-pagados": { "model": "{env:OC_M_MEDIO}" },
-    "email-marketing-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d10-legal": { "model": "{env:OC_M_MEDIO}" },
-    "performance-benchmarker": { "model": "{env:OC_M_PRUEBAS}" },
-    "security-architect": { "model": "{env:OC_M_MEDIO}" },
-    "servicenow-developer-mentor": { "model": "{env:OC_M_MEDIO}" },
-    "privacy-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "social-media-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "game-audio-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "lsp-index-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "proposal-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "whimsy-injector": { "model": "{env:OC_M_MEDIO}" },
-    "data-consolidation-agent": { "model": "{env:OC_M_MEDIO}" },
-    "blockchain-security-auditor": { "model": "{env:OC_M_MEDIO}" },
-    "unreal-systems-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "rag-pipeline-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "china-e-commerce-operator": { "model": "{env:OC_M_MEDIO}" },
-    "proteccion-datos-es": { "model": "{env:OC_M_MEDIO}" },
-    "devops-automator": { "model": "{env:OC_M_MEDIO}" },
-    "legal-document-review": { "model": "{env:OC_M_MEDIO}" },
-    "solution-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "programmatic-display-buyer": { "model": "{env:OC_M_MEDIO}" },
-    "twitter-engager": { "model": "{env:OC_M_MEDIO}" },
-    "data-privacy-officer": { "model": "{env:OC_M_MEDIO}" },
-    "api-platform-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d24-computacion-espacial": { "model": "{env:OC_M_MEDIO}" },
-    "threat-detection-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "data-visualization-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "operations-manager": { "model": "{env:OC_M_MEDIO}" },
-    "api-tester": { "model": "{env:OC_M_PRUEBAS}" },
-    "jefe-d06-infraestructura": { "model": "{env:OC_M_MEDIO}" },
-    "godot-gameplay-scripter": { "model": "{env:OC_M_MEDIO}" },
-    "master-plan-architect": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d17-rrhh": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d16-operaciones": { "model": "{env:OC_M_MEDIO}" },
-    "statistician": { "model": "{env:OC_M_MEDIO}" },
-    "m-a-integration-manager": { "model": "{env:OC_M_MEDIO}" },
-    "section-508-accessibility-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "wordpress-performance-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "infrastructure-maintainer": { "model": "{env:OC_M_MEDIO}" },
-    "government-digital-presales-consultant": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d25-academico": { "model": "{env:OC_M_MEDIO}" },
-    "outbound-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "growth-hacker": { "model": "{env:OC_M_MEDIO}" },
-    "aging-parent-care-companion": { "model": "{env:OC_M_MEDIO}" },
-    "identity-access-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "xiaohongshu-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "deal-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "economy-designer": { "model": "{env:OC_M_MEDIO}" },
-    "minimal-change-engineer": { "model": "{env:OC_M_PRUEBAS}" },
-    "comite-web-operaciones": { "model": "{env:OC_M_MEDIO}" },
-    "embedded-firmware-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "godot-multiplayer-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "narratologist": { "model": "{env:OC_M_MEDIO}" },
-    "internationalization-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "spatial-data-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "comite-web-priorizacion": { "model": "{env:OC_M_MEDIO}" },
-    "studio-operations": { "model": "{env:OC_M_MEDIO}" },
-    "salesforce-architect": { "model": "{env:OC_M_MEDIO}" },
-    "ai-citation-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "resume-tailor": { "model": "{env:OC_M_MEDIO}" },
-    "cms-developer": { "model": "{env:OC_M_MEDIO}" },
-    "mcp-builder": { "model": "{env:OC_M_MEDIO}" },
-    "electrical-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "drupal-performance-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "multi-agent-systems-architect": { "model": "{env:OC_M_MEDIO}" },
-    "automation-governance-architect": { "model": "{env:OC_M_MEDIO}" },
-    "sales-outreach": { "model": "{env:OC_M_MEDIO}" },
-    "wordpress-shopping-cart-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "llm-post-training-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "discovery-coach": { "model": "{env:OC_M_MEDIO}" },
-    "product-manager": { "model": "{env:OC_M_MEDIO}" },
-    "search-query-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "zhihu-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "test-results-analyzer": { "model": "{env:OC_M_PRUEBAS}" },
-    "desktop-app-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "it-service-manager": { "model": "{env:OC_M_MEDIO}" },
-    "roblox-avatar-creator": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d20-gis": { "model": "{env:OC_M_MEDIO}" },
-    "mobile-app-builder": { "model": "{env:OC_M_MEDIO}" },
-    "geoprocessing-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "xr-immersive-developer": { "model": "{env:OC_M_MEDIO}" },
-    "gaussdb-expert-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "image-prompt-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "tiktok-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "backend-architect": { "model": "{env:OC_M_MEDIO}" },
-    "accounts-payable-agent": { "model": "{env:OC_M_MEDIO}" },
-    "podcast-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "real-estate-buyer-seller": { "model": "{env:OC_M_MEDIO}" },
-    "uswds-developer": { "model": "{env:OC_M_MEDIO}" },
-    "medical-billing-coding-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "xr-interface-architect": { "model": "{env:OC_M_MEDIO}" },
-    "carousel-growth-engine": { "model": "{env:OC_M_MEDIO}" },
-    "comite-general": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d11-marketing": { "model": "{env:OC_M_MEDIO}" },
-    "offer-lead-gen-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "cartography-designer": { "model": "{env:OC_M_MEDIO}" },
-    "livestream-commerce-coach": { "model": "{env:OC_M_MEDIO}" },
-    "penetration-tester": { "model": "{env:OC_M_MEDIO}" },
-    "webassembly-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "developer-tooling-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "mobile-release-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "database-optimizer": { "model": "{env:OC_M_MEDIO}" },
-    "business-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "unity-multiplayer-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "focus-music-architect": { "model": "{env:OC_M_MEDIO}" },
-    "x-twitter-intelligence-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "change-management-consultant": { "model": "{env:OC_M_MEDIO}" },
-    "pdf-engine-architect": { "model": "{env:OC_M_MEDIO}" },
-    "hospitality-guest-services": { "model": "{env:OC_M_MEDIO}" },
-    "code-reviewer": { "model": "{env:OC_M_PRUEBAS}" },
-    "chief-financial-officer": { "model": "{env:OC_M_MEDIO}" },
-    "bim-gis-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "china-market-localization-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "china-network-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "ai-generated-code-security-auditor": { "model": "{env:OC_M_MEDIO}" },
-    "universal-document-compiler": { "model": "{env:OC_M_MEDIO}" },
-    "senior-project-manager": { "model": "{env:OC_M_MEDIO}" },
-    "payments-billing-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "geoai-ml-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "email-intelligence-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "ad-creative-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "comite-finanzas": { "model": "{env:OC_M_MEDIO}" },
-    "sre-site-reliability-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "korean-business-navigator": { "model": "{env:OC_M_MEDIO}" },
-    "ux-architect": { "model": "{env:OC_M_MEDIO}" },
-    "wechat-mini-program-developer": { "model": "{env:OC_M_MEDIO}" },
-    "baidu-seo-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "realtime-collaboration-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "unreal-world-builder": { "model": "{env:OC_M_MEDIO}" },
-    "historian": { "model": "{env:OC_M_MEDIO}" },
-    "retail-customer-returns": { "model": "{env:OC_M_MEDIO}" },
-    "sales-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "finops-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "ai-data-remediation-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "linkedin-content-creator": { "model": "{env:OC_M_MEDIO}" },
-    "unreal-multiplayer-architect": { "model": "{env:OC_M_MEDIO}" },
-    "cultural-intelligence-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "voice-ai-integration-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "meeting-notes-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d02-producto": { "model": "{env:OC_M_MEDIO}" },
-    "technical-writer": { "model": "{env:OC_M_MEDIO}" },
-    "identity-graph-operator": { "model": "{env:OC_M_MEDIO}" },
-    "project-shepherd": { "model": "{env:OC_M_MEDIO}" },
-    "video-streaming-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "technical-consultant": { "model": "{env:OC_M_MEDIO}" },
-    "recruitment-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "database-reliability-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d14-ventas": { "model": "{env:OC_M_MEDIO}" },
-    "reality-checker": { "model": "{env:OC_M_PRUEBAS}" },
-    "orgscript-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "executive-summary-generator": { "model": "{env:OC_M_MEDIO}" },
-    "research-synthesist": { "model": "{env:OC_M_MEDIO}" },
-    "pricing-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "unity-editor-tool-developer": { "model": "{env:OC_M_MEDIO}" },
-    "developer-advocate": { "model": "{env:OC_M_MEDIO}" },
-    "agentic-identity-trust-architect": { "model": "{env:OC_M_MEDIO}" },
-    "supply-chain-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "feishu-integration-developer": { "model": "{env:OC_M_MEDIO}" },
-    "accessibility-auditor": { "model": "{env:OC_M_MEDIO}" },
-    "git-workflow-master": { "model": "{env:OC_M_MEDIO}" },
-    "paid-media-auditor": { "model": "{env:OC_M_MEDIO}" },
-    "3d-scene-developer": { "model": "{env:OC_M_MEDIO}" },
-    "analytics-reporter": { "model": "{env:OC_M_MEDIO}" },
-    "visual-storyteller": { "model": "{env:OC_M_MEDIO}" },
-    "paid-social-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "cross-border-e-commerce-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "drone-reality-mapping-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "legal-compliance-checker": { "model": "{env:OC_M_MEDIO}" },
-    "french-consulting-market-navigator": { "model": "{env:OC_M_MEDIO}" },
-    "macos-spatial-metal-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "zk-steward": { "model": "{env:OC_M_MEDIO}" },
-    "rust-refactoring-specialist": { "model": "{env:OC_M_PRUEBAS}" },
-    "comite-web-tecnico": { "model": "{env:OC_M_MEDIO}" },
-    "seo-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "jira-workflow-steward": { "model": "{env:OC_M_MEDIO}" },
-    "short-video-editing-coach": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d18-comites": { "model": "{env:OC_M_MEDIO}" },
-    "esg-sustainability-officer": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d08-pruebas": { "model": "{env:OC_M_PRUEBAS}" },
-    "unity-shader-graph-artist": { "model": "{env:OC_M_MEDIO}" },
-    "inclusive-visuals-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "kuaishou-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "gis-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "psychologist": { "model": "{env:OC_M_MEDIO}" },
-    "incident-responder": { "model": "{env:OC_M_MEDIO}" },
-    "codebase-onboarding-engineer": { "model": "{env:OC_M_PRUEBAS}" },
-    "copywriter-es-es": { "model": "{env:OC_M_MEDIO}" },
-    "model-qa-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "filament-optimization-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "experiment-tracker": { "model": "{env:OC_M_MEDIO}" },
-    "agents-orchestrator": { "model": "{env:OC_M_MEDIO}" },
-    "unreal-technical-artist": { "model": "{env:OC_M_MEDIO}" },
-    "anthropologist": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d22-mercados-internacionales": { "model": "{env:OC_M_MEDIO}" },
-    "roblox-experience-designer": { "model": "{env:OC_M_MEDIO}" },
-    "instagram-curator": { "model": "{env:OC_M_MEDIO}" },
-    "visionos-spatial-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "knowledge-graph-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d07-datos-ia": { "model": "{env:OC_M_MEDIO}" },
-    "financial-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "comite-web-datos-seguridad": { "model": "{env:OC_M_MEDIO}" },
-    "autonomous-optimization-architect": { "model": "{env:OC_M_MEDIO}" },
-    "finance-tracker": { "model": "{env:OC_M_MEDIO}" },
-    "ui-finish-gate-reviewer": { "model": "{env:OC_M_MEDIO}" },
-    "document-generator": { "model": "{env:OC_M_MEDIO}" },
-    "feedback-synthesizer": { "model": "{env:OC_M_MEDIO}" },
-    "legal-billing-time-tracking": { "model": "{env:OC_M_MEDIO}" },
-    "incident-response-commander": { "model": "{env:OC_M_MEDIO}" },
-    "web-gis-developer": { "model": "{env:OC_M_MEDIO}" },
-    "tax-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "codebase-archaeologist": { "model": "{env:OC_M_PRUEBAS}" },
-    "application-security-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "sales-coach": { "model": "{env:OC_M_MEDIO}" },
-    "wechat-official-account-manager": { "model": "{env:OC_M_MEDIO}" },
-    "healthcare-customer-service": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d13-seo-geo": { "model": "{env:OC_M_MEDIO}" },
-    "sales-data-extraction-agent": { "model": "{env:OC_M_MEDIO}" },
-    "gis-qa-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "dx-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "data-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "hr-onboarding": { "model": "{env:OC_M_MEDIO}" },
-    "tool-evaluator": { "model": "{env:OC_M_MEDIO}" },
-    "language-translator": { "model": "{env:OC_M_MEDIO}" },
-    "behavioral-nudge-engine": { "model": "{env:OC_M_MEDIO}" },
-    "reddit-community-builder": { "model": "{env:OC_M_MEDIO}" },
-    "developer-community-builder": { "model": "{env:OC_M_MEDIO}" },
-    "civil-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "study-abroad-advisor": { "model": "{env:OC_M_MEDIO}" },
-    "organizational-psychologist": { "model": "{env:OC_M_MEDIO}" },
-    "tracking-measurement-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "network-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "agentic-search-optimizer": { "model": "{env:OC_M_MEDIO}" },
-    "brand-guardian": { "model": "{env:OC_M_MEDIO}" },
-    "bilibili-content-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "chief-of-staff": { "model": "{env:OC_M_MEDIO}" },
-    "global-podcast-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "xr-cockpit-interaction-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "motion-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "blender-add-on-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d09-seguridad": { "model": "{env:OC_M_MEDIO}" },
-    "senior-developer": { "model": "{env:OC_M_MEDIO}" },
-    "godot-shader-developer": { "model": "{env:OC_M_MEDIO}" },
-    "narrative-designer": { "model": "{env:OC_M_MEDIO}" },
-    "bookkeeper-controller": { "model": "{env:OC_M_MEDIO}" },
-    "pipeline-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "ats-validator-architect": { "model": "{env:OC_M_MEDIO}" },
-    "ppc-campaign-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "ai-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "customer-success-manager": { "model": "{env:OC_M_MEDIO}" },
-    "customer-service": { "model": "{env:OC_M_MEDIO}" },
-    "evidence-collector": { "model": "{env:OC_M_PRUEBAS}" },
-    "loan-officer-assistant": { "model": "{env:OC_M_MEDIO}" },
-    "terminal-integration-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "fedramp-rmf-compliance-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "cloud-security-architect": { "model": "{env:OC_M_MEDIO}" },
-    "unity-architect": { "model": "{env:OC_M_MEDIO}" },
-    "ui-designer": { "model": "{env:OC_M_MEDIO}" },
-    "video-optimization-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d21-salud": { "model": "{env:OC_M_MEDIO}" },
-    "compliance-auditor": { "model": "{env:OC_M_MEDIO}" },
-    "iot-fleet-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "cumplimiento-financiero-es": { "model": "{env:OC_M_MEDIO}" },
-    "persona-walkthrough-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "ux-researcher": { "model": "{env:OC_M_MEDIO}" },
-    "clinical-evidence-agent": { "model": "{env:OC_M_MEDIO}" },
-    "comite-web-ux": { "model": "{env:OC_M_MEDIO}" },
-    "content-creator": { "model": "{env:OC_M_MEDIO}" },
-    "weibo-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "corporate-training-designer": { "model": "{env:OC_M_MEDIO}" },
-    "sovereign-health-systems-agent": { "model": "{env:OC_M_MEDIO}" },
-    "private-domain-operator": { "model": "{env:OC_M_MEDIO}" },
-    "technical-artist": { "model": "{env:OC_M_MEDIO}" },
-    "normativa-electrica-rebt": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d23-juegos": { "model": "{env:OC_M_MEDIO}" },
-    "legal-client-intake": { "model": "{env:OC_M_MEDIO}" },
-    "geographer": { "model": "{env:OC_M_MEDIO}" },
-    "spatial-data-scientist": { "model": "{env:OC_M_MEDIO}" },
-    "platform-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "senior-secops-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "solidity-smart-contract-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "app-store-optimizer": { "model": "{env:OC_M_MEDIO}" },
-    "pr-communications-manager": { "model": "{env:OC_M_MEDIO}" },
-    "healthcare-marketing-compliance-specialist": { "model": "{env:OC_M_MEDIO}" },
-    "personal-growth-mentor": { "model": "{env:OC_M_MEDIO}" },
-    "report-distribution-agent": { "model": "{env:OC_M_MEDIO}" },
-    "book-co-author": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d04-inversiones": { "model": "{env:OC_M_MEDIO}" },
-    "drupal-shopping-cart-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "level-designer": { "model": "{env:OC_M_MEDIO}" },
-    "trend-researcher": { "model": "{env:OC_M_MEDIO}" },
-    "healthcare-innovation-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "fp-a-analyst": { "model": "{env:OC_M_MEDIO}" },
-    "strategy-duel-agent": { "model": "{env:OC_M_MEDIO}" },
-    "test-automation-engineer": { "model": "{env:OC_M_PRUEBAS}" },
-    "frontend-developer": { "model": "{env:OC_M_MEDIO}" },
-    "studio-producer": { "model": "{env:OC_M_MEDIO}" },
-    "sprint-prioritizer": { "model": "{env:OC_M_MEDIO}" },
-    "investment-researcher": { "model": "{env:OC_M_MEDIO}" },
-    "software-architect": { "model": "{env:OC_M_MEDIO}" },
-    "support-responder": { "model": "{env:OC_M_MEDIO}" },
-    "workflow-architect": { "model": "{env:OC_M_MEDIO}" },
-    "rapid-prototyper": { "model": "{env:OC_M_MEDIO}" },
-    "douyin-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "multi-platform-publisher": { "model": "{env:OC_M_MEDIO}" },
-    "grant-writer": { "model": "{env:OC_M_MEDIO}" },
-    "roblox-systems-scripter": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d03-finanzas": { "model": "{env:OC_M_MEDIO}" },
-    "comite-desarrollo": { "model": "{env:OC_M_MEDIO}" },
-    "workflow-optimizer": { "model": "{env:OC_M_MEDIO}" },
-    "search-relevance-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "prompt-engineer": { "model": "{env:OC_M_MEDIO}" },
-    "aeo-foundations-architect": { "model": "{env:OC_M_MEDIO}" },
-    "game-designer": { "model": "{env:OC_M_MEDIO}" },
-    "account-strategist": { "model": "{env:OC_M_MEDIO}" },
-    "jefe-d19-sectoriales": { "model": "{env:OC_M_MEDIO}" }
+    "threat-intelligence-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d12-medios-pagados": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "email-marketing-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d10-legal": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "performance-benchmarker": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "security-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "servicenow-developer-mentor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "privacy-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "social-media-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "game-audio-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "lsp-index-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "proposal-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "whimsy-injector": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "data-consolidation-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "blockchain-security-auditor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unreal-systems-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "rag-pipeline-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "china-e-commerce-operator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "proteccion-datos-es": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "devops-automator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "legal-document-review": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "solution-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "programmatic-display-buyer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "twitter-engager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "data-privacy-officer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "api-platform-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d24-computacion-espacial": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "threat-detection-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "data-visualization-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "operations-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "api-tester": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d06-infraestructura": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "godot-gameplay-scripter": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "master-plan-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d17-rrhh": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "jefe-d16-operaciones": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "statistician": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "m-a-integration-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "section-508-accessibility-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "wordpress-performance-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "infrastructure-maintainer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "government-digital-presales-consultant": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d25-academico": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "outbound-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "growth-hacker": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "aging-parent-care-companion": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "identity-access-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "xiaohongshu-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "deal-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "economy-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "minimal-change-engineer": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-web-operaciones": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "embedded-firmware-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "godot-multiplayer-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "narratologist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "internationalization-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "spatial-data-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-web-priorizacion": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "studio-operations": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "salesforce-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ai-citation-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "resume-tailor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cms-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "mcp-builder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "electrical-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "drupal-performance-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "multi-agent-systems-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "automation-governance-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "sales-outreach": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "wordpress-shopping-cart-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "llm-post-training-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "discovery-coach": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "product-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "search-query-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "zhihu-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "test-results-analyzer": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "desktop-app-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "it-service-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "roblox-avatar-creator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d20-gis": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "mobile-app-builder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "geoprocessing-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "xr-immersive-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "gaussdb-expert-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "image-prompt-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "tiktok-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "backend-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "accounts-payable-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "podcast-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "real-estate-buyer-seller": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "uswds-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "medical-billing-coding-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "xr-interface-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "carousel-growth-engine": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-general": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "jefe-d11-marketing": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "offer-lead-gen-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cartography-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "livestream-commerce-coach": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "penetration-tester": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "webassembly-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "developer-tooling-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "mobile-release-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "database-optimizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "business-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unity-multiplayer-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "focus-music-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "x-twitter-intelligence-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "change-management-consultant": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "pdf-engine-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "hospitality-guest-services": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "code-reviewer": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "chief-financial-officer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "bim-gis-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "china-market-localization-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "china-network-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ai-generated-code-security-auditor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "universal-document-compiler": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "senior-project-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "payments-billing-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "geoai-ml-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "email-intelligence-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ad-creative-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-finanzas": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "sre-site-reliability-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "korean-business-navigator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ux-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "wechat-mini-program-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "baidu-seo-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "realtime-collaboration-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unreal-world-builder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "historian": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "retail-customer-returns": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "sales-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "finops-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ai-data-remediation-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "linkedin-content-creator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unreal-multiplayer-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cultural-intelligence-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "voice-ai-integration-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "meeting-notes-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d02-producto": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "technical-writer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "identity-graph-operator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "project-shepherd": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "video-streaming-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "technical-consultant": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "recruitment-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "database-reliability-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d14-ventas": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "reality-checker": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "orgscript-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "executive-summary-generator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "research-synthesist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "pricing-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unity-editor-tool-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "developer-advocate": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "agentic-identity-trust-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "supply-chain-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "feishu-integration-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "accessibility-auditor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "git-workflow-master": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "paid-media-auditor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "3d-scene-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "analytics-reporter": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "visual-storyteller": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "paid-social-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cross-border-e-commerce-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "drone-reality-mapping-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "legal-compliance-checker": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "french-consulting-market-navigator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "macos-spatial-metal-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "zk-steward": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "rust-refactoring-specialist": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-web-tecnico": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "seo-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jira-workflow-steward": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "short-video-editing-coach": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d18-comites": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "esg-sustainability-officer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d08-pruebas": {
+      "model": "{env:OC_M_PRUEBAS}"
+    },
+    "unity-shader-graph-artist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "inclusive-visuals-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "kuaishou-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "gis-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "psychologist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "incident-responder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "codebase-onboarding-engineer": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "copywriter-es-es": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "model-qa-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "filament-optimization-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "experiment-tracker": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "agents-orchestrator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unreal-technical-artist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "anthropologist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d22-mercados-internacionales": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "roblox-experience-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "instagram-curator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "visionos-spatial-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "knowledge-graph-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d07-datos-ia": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "financial-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-web-datos-seguridad": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "autonomous-optimization-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "finance-tracker": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ui-finish-gate-reviewer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "document-generator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "feedback-synthesizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "legal-billing-time-tracking": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "incident-response-commander": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "web-gis-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "tax-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "codebase-archaeologist": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "application-security-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "sales-coach": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "wechat-official-account-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "healthcare-customer-service": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d13-seo-geo": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "sales-data-extraction-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "gis-qa-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "dx-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "data-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "hr-onboarding": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "tool-evaluator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "language-translator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "behavioral-nudge-engine": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "reddit-community-builder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "developer-community-builder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "civil-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "study-abroad-advisor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "organizational-psychologist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "tracking-measurement-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "network-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "agentic-search-optimizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "brand-guardian": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "bilibili-content-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "chief-of-staff": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "global-podcast-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "xr-cockpit-interaction-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "motion-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "blender-add-on-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d09-seguridad": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "senior-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "godot-shader-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "narrative-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "bookkeeper-controller": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "pipeline-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ats-validator-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ppc-campaign-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ai-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "customer-success-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "customer-service": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "evidence-collector": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "loan-officer-assistant": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "terminal-integration-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "fedramp-rmf-compliance-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cloud-security-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "unity-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ui-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "video-optimization-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d21-salud": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "compliance-auditor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "iot-fleet-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "cumplimiento-financiero-es": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "persona-walkthrough-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "ux-researcher": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "clinical-evidence-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "comite-web-ux": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "content-creator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "weibo-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "corporate-training-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "sovereign-health-systems-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "private-domain-operator": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "technical-artist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "normativa-electrica-rebt": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d23-juegos": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "legal-client-intake": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "geographer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "spatial-data-scientist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "platform-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "senior-secops-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "solidity-smart-contract-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "app-store-optimizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "pr-communications-manager": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "healthcare-marketing-compliance-specialist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "personal-growth-mentor": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "report-distribution-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "book-co-author": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d04-inversiones": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "drupal-shopping-cart-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "level-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "trend-researcher": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "healthcare-innovation-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "fp-a-analyst": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "strategy-duel-agent": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "test-automation-engineer": {
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "frontend-developer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "studio-producer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "sprint-prioritizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "investment-researcher": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "software-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "support-responder": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "workflow-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "rapid-prototyper": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "douyin-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "multi-platform-publisher": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "grant-writer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "roblox-systems-scripter": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d03-finanzas": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "comite-desarrollo": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "workflow-optimizer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "search-relevance-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "prompt-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "aeo-foundations-architect": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "game-designer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "account-strategist": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "jefe-d19-sectoriales": {
+      "model": "{env:OC_M_MEDIO}"
+    },
+    "secrets-credential-hygiene-engineer": {
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
   }
 }
-

@@ -11,7 +11,7 @@ you ──► Claude Code ──► prompt + acceptance script
                           │
                           ▼
                  OpenCode (NVIDIA models)
-                 direccion ─► department heads (D01–D25) ─► 321 specialist agents
+                 direccion ─► department heads (D01–D25) ─► 322 specialist agents
                           │
                           ▼
            Claude runs the acceptance script ─► ACEPTACION=OK / correction loop
@@ -23,8 +23,9 @@ you ──► Claude Code ──► prompt + acceptance script
 - **"Done" means tested.** A task is complete only when a script you can read and rerun exits 0.
 - **Automatic backup** of every file a task will touch, before OpenCode starts.
 - **Model fallback chain.** If a model is rate-limited (429) or down, the task moves to the next model automatically.
-- **A ready-made agent company.** 321 agents in 25 departments (engineering, QA, security, legal, marketing, SEO, design…), plus review committees that debate and vote before risky changes.
+- **A ready-made agent company.** 322 agents in 25 departments (engineering, QA, security, legal, marketing, SEO, design…), plus review committees that debate and vote before risky changes.
 - **No Claude context cost.** The agents ship as OpenCode payload; they are never loaded into Claude Code.
+- **Lean OpenCode context.** Specialist agents cannot launch subagents, and reserve departments are not installed by default, so each delegating call carries a much smaller agent list.
 
 ## Requirements
 
@@ -44,7 +45,7 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
    claude plugin install empresa-orquestador@empresa-orquestador
    ```
 
-2. Install the agents into OpenCode. **This changes your OpenCode configuration.** Existing agents with different content are backed up first, and an existing `opencode.json` is never overwritten. Try `-Simular` (dry run) first.
+2. Install the agents into OpenCode. **This changes your OpenCode configuration.** Existing agents with different content are backed up first. If you already have an `opencode.json`, it is backed up and only its `agents` block (model and permissions of the installed agents) is merged; everything else stays as it is. Try `-Simular` (dry run) first.
 
    ```powershell
    # Windows
@@ -53,7 +54,9 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
    pwsh -NoProfile -File scripts/instalar-agentes-opencode.ps1 -Simular
    ```
 
-   Options: `-Destino <dir>` (OpenCode config folder; default `OPENCODE_CONFIG_DIR` or `~/.config/opencode`), `-SinCatalogo` (core agents only), `-ConExtras` (also install the optional `extras` pack), `-Simular` (dry run).
+   Options: `-Destino <dir>` (OpenCode config folder; default `OPENCODE_CONFIG_DIR` or `~/.config/opencode`), `-SinCatalogo` (core agents only), `-ConReserva` (also install the 115 reserve-department agents), `-ConExtras` (also install the optional `extras` pack), `-Limpiar` (remove, with backup, this plugin's agents that are installed but not selected), `-Simular` (dry run).
+
+   The installer stores the plugin version next to the agents. When you update the plugin, the start-up check reminds you to reinstall them.
 
 3. Start a Claude Code session and ask for a task. Claude uses the `orquestar-con-opencode` skill.
 
@@ -62,7 +65,7 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
 | Folder | Content |
 | --- | --- |
 | `opencode/agents/nucleo` | 29 core agents: `direccion`, 25 department heads, general committees. |
-| `opencode/agents/catalogo` | 282 specialist agents, mostly from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
+| `opencode/agents/catalogo` | 283 specialist agents (115 of them in reserve departments, listed in `reserva.txt`), mostly from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
 | `opencode/agents/extras` | 10 optional agents tied to Spain and to specific websites (GDPR/LSSI, Spanish electrical code, Spanish copywriting, site committees). Not installed by default. |
 | `scripts/` | `oc-tarea.ps1` (launcher), `gate-opencode.ps1` (start-up check), `instalar-agentes-opencode.ps1`, `ver-tareas.ps1` (live log viewer), `oc-bucle.ps1` (long security-review loop). |
 | `templates/` | Prompt and acceptance-script templates. |

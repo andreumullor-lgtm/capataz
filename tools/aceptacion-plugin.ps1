@@ -37,8 +37,8 @@ foreach ($d in $dirs) {
   Write-Host "INFO  $d : $n agentes"
 }
 Write-Host "INFO  total agentes: $total, nombres unicos: $($nombres.Count)"
-if ($total -ne 321) { Falla "se esperaban 321 agentes y hay $total" }
-if ($nombres.Count -ne 321) { Falla "se esperaban 321 nombres unicos y hay $($nombres.Count)" }
+if ($total -ne 322) { Falla "se esperaban 322 agentes y hay $total" }
+if ($nombres.Count -ne 322) { Falla "se esperaban 322 nombres unicos y hay $($nombres.Count)" }
 if (Test-Path (Join-Path $Raiz "$pl\agents")) { Falla "existe la carpeta agents\ dentro del plugin (los agentes no deben cargarse en Claude)" }
 if (-not $nombres.ContainsKey('direccion')) { Falla "falta direccion" }
 
@@ -46,6 +46,27 @@ if (-not $nombres.ContainsKey('direccion')) { Falla "falta direccion" }
 foreach ($j in @(".claude-plugin\marketplace.json", "$pl\.claude-plugin\plugin.json", "$pl\hooks\hooks.json", "$pl\opencode\opencode.json", "$pl\opencode\service.json")) {
   try { Get-Content -Raw -Encoding UTF8 (Join-Path $Raiz $j) | ConvertFrom-Json | Out-Null } catch { Falla "JSON no valido: $j" }
 }
+
+# Lista de reserva: nombres existentes en el catalogo
+$fRes = Join-Path $Raiz "$pl\opencode\agents\reserva.txt"
+if (-not (Test-Path $fRes)) { Falla "falta reserva.txt" } else {
+  $cat = @(Get-ChildItem (Join-Path $Raiz "$pl\opencode\agents\catalogo") -Filter *.md | ForEach-Object { $_.BaseName })
+  $nRes = 0
+  foreach ($l in Get-Content $fRes) { $l = $l.Trim(); if (-not $l -or $l.StartsWith('#')) { continue }; $nRes++; if ($cat -notcontains $l) { Falla "reserva.txt cita '$l', que no esta en el catalogo" } }
+  Write-Host "INFO  reserva: $nRes agentes"
+}
+# opencode.json: cada agente del plugin tiene entrada salvo los que usan el modelo de la tarea; las hojas no lanzan subagentes
+$ocj = Get-Content -Raw -Encoding UTF8 (Join-Path $Raiz "$pl\opencode\opencode.json") | ConvertFrom-Json
+$conModeloTarea = @('direccion', 'jefe-d01-direccion', 'jefe-d05-ingenieria', 'jefe-d15-diseno')
+foreach ($slug in $nombres.Keys) {
+  $e = $ocj.agents.$slug
+  if (-not $e) { if ($conModeloTarea -notcontains $slug) { Falla "opencode.json sin entrada para $slug" }; continue }
+  if ($nombres[$slug] -notlike '*nucleo') {
+    $okDeny = @($e.permissions | Where-Object { $_.action -eq 'subagent' -and $_.resource -eq '*' -and $_.effect -eq 'deny' }).Count -gt 0
+    if (-not $okDeny) { Falla "$slug (hoja) puede lanzar subagentes" }
+  }
+}
+foreach ($k in $ocj.agents.PSObject.Properties.Name) { if (-not $nombres.ContainsKey($k)) { Falla "opencode.json cita '$k', que no es un agente del plugin" } }
 
 # Verificacion adicional con js-yaml, si esta disponible (opcional)
 $node = Get-Command node -ErrorAction SilentlyContinue
