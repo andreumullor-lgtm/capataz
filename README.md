@@ -25,7 +25,7 @@ you ──► Claude Code ──► prompt + acceptance script
 - **Model fallback chain.** If a model is rate-limited (429) or down, the task moves to the next model automatically.
 - **A ready-made agent company.** 322 agents in 25 departments (engineering, QA, security, legal, marketing, SEO, design…), plus review committees that debate and vote before risky changes.
 - **No Claude context cost.** The agents ship as OpenCode payload; they are never loaded into Claude Code.
-- **Lean OpenCode context.** Specialist agents cannot launch subagents, and reserve departments are not installed by default, so each delegating call carries a much smaller agent list.
+- **Lean OpenCode context.** `direccion` only sees department heads and committees, each head only sees its own branches, specialists cannot launch subagents, and reserve departments are not installed by default. Measured: a specialist call went from 39k to 22.7k context tokens.
 
 ## Requirements
 

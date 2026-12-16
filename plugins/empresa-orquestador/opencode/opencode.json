@@ -86,7 +86,59 @@
       ]
     },
     "jefe-d12-medios-pagados": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ad-creative-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "paid-media-auditor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "paid-social-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ppc-campaign-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "programmatic-display-buyer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "search-query-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "tracking-measurement-specialist",
+          "effect": "allow"
+        }
+      ]
     },
     "email-marketing-strategist": {
       "model": "{env:OC_M_MEDIO}",
@@ -99,7 +151,54 @@
       ]
     },
     "jefe-d10-legal": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cumplimiento-financiero-es",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "legal-billing-time-tracking",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "legal-client-intake",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "legal-compliance-checker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "legal-document-review",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "proteccion-datos-es",
+          "effect": "allow"
+        }
+      ]
     },
     "performance-benchmarker": {
       "model": "{env:OC_M_PRUEBAS}",
@@ -322,7 +421,54 @@
       ]
     },
     "jefe-d24-computacion-espacial": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "3d-scene-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "macos-spatial-metal-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "visionos-spatial-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "xr-cockpit-interaction-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "xr-immersive-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "xr-interface-architect",
+          "effect": "allow"
+        }
+      ]
     },
     "threat-detection-engineer": {
       "model": "{env:OC_M_MEDIO}",
@@ -365,7 +511,74 @@
       ]
     },
     "jefe-d06-infraestructura": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "database-optimizer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "database-reliability-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "devops-automator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "git-workflow-master",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "incident-response-commander",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "infrastructure-maintainer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "jira-workflow-steward",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "network-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "platform-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sre-site-reliability-engineer",
+          "effect": "allow"
+        }
+      ]
     },
     "godot-gameplay-scripter": {
       "model": "{env:OC_M_MEDIO}",
@@ -388,10 +601,129 @@
       ]
     },
     "jefe-d17-rrhh": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ats-validator-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "corporate-training-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "hr-onboarding",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "organizational-psychologist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "recruitment-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "resume-tailor",
+          "effect": "allow"
+        }
+      ]
     },
     "jefe-d16-operaciones": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "automation-governance-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "document-generator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "guardian-bucle",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "it-service-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "language-translator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "operations-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "studio-operations",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "supply-chain-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "tool-evaluator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "workflow-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "workflow-optimizer",
+          "effect": "allow"
+        }
+      ]
     },
     "statistician": {
       "model": "{env:OC_M_MEDIO}",
@@ -454,7 +786,49 @@
       ]
     },
     "jefe-d25-academico": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "anthropologist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "geographer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "historian",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "narratologist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "psychologist",
+          "effect": "allow"
+        }
+      ]
     },
     "outbound-strategist": {
       "model": "{env:OC_M_MEDIO}",
@@ -817,7 +1191,74 @@
       ]
     },
     "jefe-d20-gis": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cartography-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "geoai-ml-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "geoprocessing-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "gis-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "gis-qa-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "solution-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "spatial-data-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "spatial-data-scientist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "technical-consultant",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "web-gis-developer",
+          "effect": "allow"
+        }
+      ]
     },
     "mobile-app-builder": {
       "model": "{env:OC_M_MEDIO}",
@@ -963,7 +1404,149 @@
       "model": "{env:OC_M_MEDIO}"
     },
     "jefe-d11-marketing": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "app-store-optimizer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "book-co-author",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "brand-guardian",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "carousel-growth-engine",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "content-creator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "copywriter-es-es",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "email-marketing-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "focus-music-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "global-podcast-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "growth-hacker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "image-prompt-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "inclusive-visuals-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "instagram-curator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "linkedin-content-creator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "offer-lead-gen-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "pr-communications-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "reddit-community-builder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "short-video-editing-coach",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "social-media-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "tiktok-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "twitter-engager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "video-optimization-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "visual-storyteller",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "whimsy-injector",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "x-twitter-intelligence-analyst",
+          "effect": "allow"
+        }
+      ]
     },
     "offer-lead-gen-strategist": {
       "model": "{env:OC_M_MEDIO}",
@@ -1409,7 +1992,64 @@
       ]
     },
     "jefe-d02-producto": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "behavioral-nudge-engine",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "experiment-tracker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "feedback-synthesizer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "product-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "project-shepherd",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "senior-project-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sprint-prioritizer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "studio-producer",
+          "effect": "allow"
+        }
+      ]
     },
     "technical-writer": {
       "model": "{env:OC_M_MEDIO}",
@@ -1482,7 +2122,99 @@
       ]
     },
     "jefe-d14-ventas": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "account-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "customer-service",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "customer-success-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "data-consolidation-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "deal-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "discovery-coach",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "outbound-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "pipeline-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "proposal-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "report-distribution-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sales-coach",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sales-data-extraction-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sales-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sales-outreach",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "support-responder",
+          "effect": "allow"
+        }
+      ]
     },
     "reality-checker": {
       "model": "{env:OC_M_PRUEBAS}",
@@ -1765,7 +2497,24 @@
       ]
     },
     "jefe-d18-comites": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        }
+      ]
     },
     "esg-sustainability-officer": {
       "model": "{env:OC_M_MEDIO}",
@@ -1778,7 +2527,79 @@
       ]
     },
     "jefe-d08-pruebas": {
-      "model": "{env:OC_M_PRUEBAS}"
+      "model": "{env:OC_M_PRUEBAS}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "api-tester",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "code-reviewer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "codebase-archaeologist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "codebase-onboarding-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "evidence-collector",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "minimal-change-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "performance-benchmarker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "reality-checker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "rust-refactoring-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "test-automation-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "test-results-analyzer",
+          "effect": "allow"
+        }
+      ]
     },
     "unity-shader-graph-artist": {
       "model": "{env:OC_M_MEDIO}",
@@ -1921,7 +2742,139 @@
       ]
     },
     "jefe-d22-mercados-internacionales": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "baidu-seo-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "bilibili-content-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "china-e-commerce-operator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "china-market-localization-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "china-network-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "douyin-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "feishu-integration-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "french-consulting-market-navigator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "gaussdb-expert-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "government-digital-presales-consultant",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "healthcare-marketing-compliance-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "korean-business-navigator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "kuaishou-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "livestream-commerce-coach",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "multi-platform-publisher",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "podcast-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "private-domain-operator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "study-abroad-advisor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "wechat-mini-program-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "wechat-official-account-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "weibo-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "xiaohongshu-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "zhihu-strategist",
+          "effect": "allow"
+        }
+      ]
     },
     "roblox-experience-designer": {
       "model": "{env:OC_M_MEDIO}",
@@ -1964,7 +2917,114 @@
       ]
     },
     "jefe-d07-datos-ia": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "agentic-identity-trust-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ai-data-remediation-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ai-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "analytics-reporter",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "data-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "data-visualization-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "email-intelligence-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "identity-graph-operator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "knowledge-graph-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "llm-post-training-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "mcp-builder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "model-qa-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "multi-agent-systems-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "prompt-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "rag-pipeline-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "search-relevance-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "statistician",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "voice-ai-integration-engineer",
+          "effect": "allow"
+        }
+      ]
     },
     "financial-analyst": {
       "model": "{env:OC_M_MEDIO}",
@@ -2127,7 +3187,44 @@
       ]
     },
     "jefe-d13-seo-geo": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "aeo-foundations-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "agentic-search-optimizer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ai-citation-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "seo-specialist",
+          "effect": "allow"
+        }
+      ]
     },
     "sales-data-extraction-agent": {
       "model": "{env:OC_M_MEDIO}",
@@ -2360,7 +3457,104 @@
       ]
     },
     "jefe-d09-seguridad": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ai-generated-code-security-auditor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "application-security-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "blockchain-security-auditor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cloud-security-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "compliance-auditor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "data-privacy-officer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "fedramp-rmf-compliance-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "identity-access-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "incident-responder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "penetration-tester",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "privacy-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "secrets-credential-hygiene-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "security-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "senior-secops-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "threat-detection-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "threat-intelligence-analyst",
+          "effect": "allow"
+        }
+      ]
     },
     "senior-developer": {
       "model": "{env:OC_M_MEDIO}",
@@ -2543,7 +3737,54 @@
       ]
     },
     "jefe-d21-salud": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "aging-parent-care-companion",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "clinical-evidence-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "healthcare-customer-service",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "healthcare-innovation-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "medical-billing-coding-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "sovereign-health-systems-agent",
+          "effect": "allow"
+        }
+      ]
     },
     "compliance-auditor": {
       "model": "{env:OC_M_MEDIO}",
@@ -2686,7 +3927,129 @@
       ]
     },
     "jefe-d23-juegos": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "blender-add-on-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "economy-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "game-audio-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "game-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "godot-gameplay-scripter",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "godot-multiplayer-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "godot-shader-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "level-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "narrative-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "roblox-avatar-creator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "roblox-experience-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "roblox-systems-scripter",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "technical-artist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unity-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unity-editor-tool-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unity-multiplayer-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unity-shader-graph-artist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unreal-multiplayer-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unreal-systems-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unreal-technical-artist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "unreal-world-builder",
+          "effect": "allow"
+        }
+      ]
     },
     "legal-client-intake": {
       "model": "{env:OC_M_MEDIO}",
@@ -2809,7 +4172,34 @@
       ]
     },
     "jefe-d04-inversiones": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "investment-researcher",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "trader",
+          "effect": "allow"
+        }
+      ]
     },
     "drupal-shopping-cart-engineer": {
       "model": "{env:OC_M_MEDIO}",
@@ -3002,7 +4392,79 @@
       ]
     },
     "jefe-d03-finanzas": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "accounts-payable-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "autonomous-optimization-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "bookkeeper-controller",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "chief-financial-officer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "finance-tracker",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "financial-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "finops-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "fp-a-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "grant-writer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "pricing-analyst",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "tax-strategist",
+          "effect": "allow"
+        }
+      ]
     },
     "comite-desarrollo": {
       "model": "{env:OC_M_MEDIO}"
@@ -3068,7 +4530,84 @@
       ]
     },
     "jefe-d19-sectoriales": {
-      "model": "{env:OC_M_MEDIO}"
+      "model": "{env:OC_M_MEDIO}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "bim-gis-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "civil-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cross-border-e-commerce-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "drone-reality-mapping-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "electrical-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "hospitality-guest-services",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "loan-officer-assistant",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "normativa-electrica-rebt",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "real-estate-buyer-seller",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "retail-customer-returns",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "solidity-smart-contract-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "uswds-developer",
+          "effect": "allow"
+        }
+      ]
     },
     "secrets-credential-hygiene-engineer": {
       "model": "{env:OC_M_MEDIO}",
@@ -3077,6 +4616,372 @@
           "action": "subagent",
           "resource": "*",
           "effect": "deny"
+        }
+      ]
+    },
+    "direccion": {
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "jefe-d01-direccion": {
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "agents-orchestrator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "business-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "change-management-consultant",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "chief-of-staff",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "esg-sustainability-officer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "executive-summary-generator",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "m-a-integration-manager",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "master-plan-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "meeting-notes-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "personal-growth-mentor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "research-synthesist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "strategy-duel-agent",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "trend-researcher",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "zk-steward",
+          "effect": "allow"
+        }
+      ]
+    },
+    "jefe-d05-ingenieria": {
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "api-platform-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "backend-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cms-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "desktop-app-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "developer-advocate",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "developer-community-builder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "developer-tooling-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "drupal-performance-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "drupal-shopping-cart-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "dx-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "embedded-firmware-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "filament-optimization-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "frontend-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "internationalization-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "iot-fleet-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "lsp-index-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "mobile-app-builder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "mobile-release-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "orgscript-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "payments-billing-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "pdf-engine-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "rapid-prototyper",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "realtime-collaboration-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "salesforce-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "senior-developer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "servicenow-developer-mentor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "software-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "technical-writer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "terminal-integration-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "universal-document-compiler",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "video-streaming-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "webassembly-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "wordpress-performance-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "wordpress-shopping-cart-engineer",
+          "effect": "allow"
+        }
+      ]
+    },
+    "jefe-d15-diseno": {
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "jefe-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "comite-*",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "accessibility-auditor",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "cultural-intelligence-strategist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "motion-engineer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "persona-walkthrough-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "section-508-accessibility-specialist",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ui-designer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ui-finish-gate-reviewer",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ux-architect",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "ux-researcher",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "whimsy-injector",
+          "effect": "allow"
         }
       ]
     }

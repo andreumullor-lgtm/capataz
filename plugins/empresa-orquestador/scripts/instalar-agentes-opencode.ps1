@@ -10,7 +10,7 @@
 #               Nunca toca agentes que no sean del plugin.
 # -Simular      Solo imprime lo que haria; no escribe nada.
 # Copia plana a <Destino>/agents/. Si un agente existe con contenido distinto, lo respalda antes en
-# <Destino>/_respaldo-borrados/<fecha>/agents/.
+# <Destino>/_respaldo-borrados/<fecha_hora>/agents/ (una carpeta por ejecucion, nunca se pisa una copia anterior).
 # opencode.json: si no existe, se copia la plantilla. Si existe, se respalda y se fusiona SOLO el bloque "agents"
 # (modelo y permisos de los agentes instalados); el resto de tu configuracion no se toca.
 # Escribe <Destino>/agents/.empresa-orquestador-version con la version del plugin (la usa el control de arranque).
@@ -54,7 +54,7 @@ foreach ($d in @('nucleo', 'catalogo', 'extras')) {
   }
 }
 
-$fecha = Get-Date -Format "yyyy-MM-dd"
+$fecha = Get-Date -Format "yyyy-MM-dd_HHmmss"
 $dirAgentes = Join-Path $Destino "agents"
 $dirResp = Join-Path (Join-Path $Destino "_respaldo-borrados") $fecha
 $dirRespaldo = Join-Path $dirResp "agents"
