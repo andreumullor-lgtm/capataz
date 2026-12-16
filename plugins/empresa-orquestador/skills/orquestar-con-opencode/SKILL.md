@@ -7,6 +7,8 @@ description: Usala para cualquier tarea de desarrollo o trabajo que deba ejecuta
 
 Requisitos: OpenCode instalado, API de NVIDIA funcionando y agentes instalados en OpenCode. Sin ello el plugin no funciona.
 
+PowerShell: en Windows los comandos usan `powershell` (5.1); en macOS y Linux sustituye `powershell` por `pwsh` (PowerShell 7). Los agentes del pack opcional `extras` solo se instalan con `-ConExtras`.
+
 ## Pasos
 
 0. **Control de requisitos (obligatorio).** Ejecuta:

@@ -34,8 +34,7 @@ if ($modelosCadena -contains $Modelo) {
 } else {
   $orden = $modelosCadena
 }
-$tmp = $env:TEMP
-if (-not $tmp) { $tmp = [IO.Path]::GetTempPath() }
+$tmp = [IO.Path]::GetTempPath()
 $cacheFile = Join-Path $tmp 'empresa-orquestador-gate.json'
 $ttlOk = 900      # 15 min
 $ttlFallo = 120   # 2 min
@@ -52,29 +51,9 @@ function Limpiar([string]$s, [int]$max = 200) {
   return $s
 }
 
-function Buscar-OpenCode {
-  if ($env:LOCALAPPDATA) {
-    $p = Join-Path $env:LOCALAPPDATA 'Programs\ai.opencode.desktop\resources\opencode-cli.exe'
-    if (Test-Path -LiteralPath $p) { return $p }
-  }
-  if ($env:APPDATA) {
-    $d = Join-Path $env:APPDATA 'ai.opencode.desktop\cli'
-    if (Test-Path -LiteralPath $d) {
-      $f = Get-ChildItem -LiteralPath $d -Recurse -Filter opencode-cli.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($f) { return $f.FullName }
-    }
-  }
-  foreach ($n in @('opencode', 'opencode-cli')) {
-    $g = Get-Command $n -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($g -and $g.Source) { return $g.Source }
-  }
-  return $null
-}
-
-function Config-OpenCode {
-  if ($env:OPENCODE_CONFIG_DIR) { return $env:OPENCODE_CONFIG_DIR }
-  return (Join-Path $HOME '.config\opencode')
-}
+. (Join-Path $PSScriptRoot 'comun.ps1')
+function Buscar-OpenCode { return (Buscar-OpenCodeCli) }
+function Config-OpenCode { return (Obtener-ConfigOpenCode) }
 
 function Probar-Modelo {
   # Una llamada minima real a un modelo concreto. Devuelve @{ estado; codigo; salida; motivo }
@@ -98,7 +77,7 @@ function Probar-Modelo {
   $tOut = $proc.StandardOutput.ReadToEndAsync()
   $tErr = $proc.StandardError.ReadToEndAsync()
   if (-not $proc.WaitForExit(30000)) {
-    try { & taskkill /PID $proc.Id /T /F 2>&1 | Out-Null } catch { }
+    Detener-Arbol $proc.Id
     return @{ estado = 'saturado'; codigo = -1; salida = ''; motivo = ('sin respuesta en 30 s: ' + $mod) }
   }
   $proc.WaitForExit()
@@ -128,8 +107,8 @@ function Comprobar-Real {
     if ($r.estado -eq 'noarranca') { return @{ ok = $false; motivo = 'fallo de OpenCode/NVIDIA (no arranca el CLI)' } }
     if ($r.estado -eq 'ok') {
       $dir = Config-OpenCode
-      if (-not (Test-Path -LiteralPath (Join-Path $dir 'agents\direccion.md'))) {
-        return @{ ok = $false; motivo = 'agentes no instalados en OpenCode: ejecuta scripts\instalar-agentes-opencode.ps1 (modifica tu configuracion de OpenCode; pide permiso al usuario)' }
+      if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $dir 'agents') 'direccion.md'))) {
+        return @{ ok = $false; motivo = 'agentes no instalados en OpenCode: ejecuta scripts/instalar-agentes-opencode.ps1 (modifica tu configuracion de OpenCode; pide permiso al usuario)' }
       }
       return @{ ok = $true; motivo = '' }
     }

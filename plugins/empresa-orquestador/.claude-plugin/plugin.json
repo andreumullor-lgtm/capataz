@@ -1,8 +1,8 @@
 {
   "name": "empresa-orquestador",
   "displayName": "Empresa orquestador (Claude + OpenCode)",
-  "version": "0.2.6",
-  "description": "Claude redacta el prompt y el script de aceptacion, OpenCode con NVIDIA ejecuta repartiendo el trabajo por departamentos (agente direccion), y Claude verifica fuera de OpenCode. Requiere OpenCode instalado y la API de NVIDIA funcionando; sin ello el plugin no funciona.",
+  "version": "0.3.0",
+  "description": "Claude writes the prompt and an acceptance script, OpenCode with NVIDIA models does the work through department agents (direccion), and Claude verifies outside OpenCode. Requires OpenCode and a working NVIDIA API key. Windows (PowerShell 5.1+) or macOS/Linux (PowerShell 7).",
   "author": {
     "name": "andreumullor-lgtm"
   },
@@ -10,10 +10,12 @@
   "keywords": [
     "opencode",
     "nvidia",
-    "orquestacion",
-    "agentes",
-    "aceptacion",
-    "espanol"
+    "orchestration",
+    "multi-agent",
+    "agents",
+    "acceptance-testing",
+    "delegation",
+    "spanish"
   ],
   "network": {
     "hosts": [

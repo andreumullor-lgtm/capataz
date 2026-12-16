@@ -49,6 +49,8 @@ Una tarea es trivial y **NO pasa por comité** si cumple **TODO** esto:
 ### B. Puerta 1 — riesgo (antes de ejecutar), vía `jefe-d18-comites`
 Disparadores (basta uno; si hay varios, se usa un comité principal y solo se añade otro si hay un conflicto real):
 
+**Agentes opcionales (pack `extras`).** Los `comite-web-*`, `proteccion-datos-es`, `cumplimiento-financiero-es`, `normativa-electrica-rebt`, `copywriter-es-es` y `motion-engineer` solo existen si se instalaron con `-ConExtras`. Si alguno no está disponible, usa su sustituto genérico: `comite-web-tecnico` y `comite-web-priorizacion` → `comite-desarrollo`; `comite-web-ux` → `ux-architect`; `comite-web-datos-seguridad` y `comite-web-operaciones` → `security-architect` y `legal-compliance-checker`; `proteccion-datos-es` y `cumplimiento-financiero-es` → `legal-compliance-checker`; `normativa-electrica-rebt` → `electrical-engineer`; `copywriter-es-es` → `content-creator`; `motion-engineer` → `frontend-developer`.
+
 | Si la tarea toca… | Comité |
 |---|---|
 | Arquitectura, stack, modelo de datos, migración, decisión irreversible | `comite-web-tecnico` (webs) o `comite-desarrollo` (resto) |

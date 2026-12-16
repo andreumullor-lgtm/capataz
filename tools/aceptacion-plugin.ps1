@@ -11,7 +11,7 @@ function Falla($m) { Write-Host "FALLA $m"; $script:fallos++ }
 
 # ---------- (b) frontmatter ----------
 $pl = "plugins\empresa-orquestador"
-$dirs = @("$pl\opencode\agents\nucleo", "$pl\opencode\agents\catalogo")
+$dirs = @("$pl\opencode\agents\nucleo", "$pl\opencode\agents\catalogo", "$pl\opencode\agents\extras")
 $nombres = @{}; $total = 0
 $reEncabezado = "(?s)\A---\n(?<n>name: (?<nombre>[a-z0-9]+(?:-[a-z0-9]+)*)\n)(?<d>description: '(?:[^']|'')+'\n)(?<m>mode: (?<modo>primary|subagent)\n)---\n"
 foreach ($d in $dirs) {
@@ -59,7 +59,7 @@ console.log('js-yaml: '+n+' parseados, '+bad+' con error');process.exit(bad?1:0)
 '@
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ("yamlcheck-" + [guid]::NewGuid().ToString('N') + ".js")
   Set-Content -LiteralPath $tmp -Value $js -Encoding UTF8
-  $salida = & node $tmp (Join-Path $Raiz "$pl\opencode\agents\nucleo") (Join-Path $Raiz "$pl\opencode\agents\catalogo") 2>&1
+  $salida = & node $tmp (Join-Path $Raiz "$pl\opencode\agents\nucleo") (Join-Path $Raiz "$pl\opencode\agents\catalogo") (Join-Path $Raiz "$pl\opencode\agents\extras") 2>&1
   $salida | ForEach-Object { Write-Host "INFO  $_" }
   if ($LASTEXITCODE -ne 0) { Falla "js-yaml reporta errores" }
   Remove-Item -LiteralPath $tmp -Force
@@ -91,7 +91,7 @@ foreach ($a in $archivos) {
 Write-Host "INFO  archivos escaneados: $($archivos.Count); coincidencias de datos personales/secretos: $coincidencias"
 
 # ---------- (e) estructura del plugin y control de arranque ----------
-foreach ($f in @("$pl\.claude-plugin\icon.png", "$pl\README.md", "$pl\skills\orquestar-con-opencode\SKILL.md", "$pl\scripts\gate-opencode.ps1", "$pl\scripts\oc-tarea.ps1", "$pl\scripts\instalar-agentes-opencode.ps1", "$pl\templates\prompt-tarea.md", "$pl\templates\aceptacion-ejemplo.ps1", "$pl\opencode\agents\catalogo\LICENSE-agency-agents.txt")) {
+foreach ($f in @("$pl\.claude-plugin\icon.png", "$pl\README.md", "$pl\skills\orquestar-con-opencode\SKILL.md", "$pl\scripts\gate-opencode.ps1", "$pl\scripts\oc-tarea.ps1", "$pl\scripts\instalar-agentes-opencode.ps1", "$pl\scripts\comun.ps1", "$pl\templates\prompt-tarea.md", "$pl\templates\aceptacion-ejemplo.ps1", "$pl\opencode\agents\catalogo\LICENSE-agency-agents.txt")) {
   if (-not (Test-Path (Join-Path $Raiz $f))) { Falla "falta $f" }
 }
 try {

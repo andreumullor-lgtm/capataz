@@ -8,9 +8,10 @@ param(
   [string]$Log = ""
 )
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
+. (Join-Path $PSScriptRoot 'comun.ps1')
 
 if (-not $Log -and -not $Registros) {
-  $cands = @((Join-Path $PSScriptRoot 'registros'), (Join-Path $env:LOCALAPPDATA 'empresa-orquestador\registros'))
+  $cands = @((Join-Path $PSScriptRoot 'registros'), (Join-Path (Obtener-DirDatos) 'registros'))
   $Registros = $cands | Where-Object { Test-Path $_ } |
     Sort-Object { (Get-ChildItem $_ -Filter *.log -ErrorAction SilentlyContinue | Measure-Object LastWriteTime -Maximum).Maximum } -Descending |
     Select-Object -First 1
