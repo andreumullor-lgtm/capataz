@@ -9,7 +9,7 @@
 # -Ligera: usa nvidia/nvidia/nemotron-3.5-lightning-30b-a3b. Solo si el usuario lo pide expresamente; por defecto se usa el ultra.
 # -Modelo auto: se queda con el primer modelo de NVIDIA que tenga hueco libre en la cola (ultra, super-vl, step-5, lightning).
 # -TiempoMax: segundos maximos TOTALES, reintentos, esperas y cambios de modelo incluidos (por defecto 1800). Si se supera, se mata SOLO el
-#   proceso hijo lanzado por este script y todo su arbol (taskkill /T /F), se escribe "[oc-tarea] TIEMPO AGOTADO" en el registro y se sale
+#   proceso hijo lanzado por este script y todo su arbol (taskkill /T /F en Windows; Kill de arbol en macOS/Linux), se escribe "[oc-tarea] TIEMPO AGOTADO" en el registro y se sale
 #   con exit 124.
 # -TiempoSinSalida: segundos (por defecto 180) sin NINGUNA salida nueva del hijo (stdout/stderr). Si se supera se mata SOLO ese
 #   hijo y su arbol y el intento cuenta como "sin respuesta del proveedor" (cola del enrutador de NVIDIA).
@@ -60,7 +60,8 @@ if ($env:OC_TAREA_NIVEL -and $env:OC_PERMITIR_ANIDADA -ne "1") {
   exit 3
 }
 # Tope global de seguridad: no mas de 12 lanzadores a la vez en esta maquina.
-$activos = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -like '*oc-tarea.ps1*' -and $_.ProcessId -ne $PID }).Count
+. (Join-Path $PSScriptRoot 'comun.ps1')
+$activos = Contar-Procesos 'oc-tarea.ps1'
 if ($activos -gt 12) {
   Write-Host "[oc-tarea] RECHAZADO: demasiados lanzadores activos ($activos). Posible bucle; espera o revisa los procesos."
   exit 4
@@ -80,7 +81,7 @@ if (-not $PSBoundParameters.ContainsKey('MaxReintentos429')) {
 # --- 2. Control de requisitos (OpenCode + NVIDIA + agentes instalados) ---
 $gate = Join-Path $PSScriptRoot "gate-opencode.ps1"
 if (-not (Test-Path -LiteralPath $gate)) { Write-Host "[oc-tarea] ABORTADO: falta gate-opencode.ps1 junto a este script"; exit 1 }
-$salidaGate = (& powershell -NoProfile -ExecutionPolicy Bypass -File $gate -Modo sesion 2>&1 | ForEach-Object { "$_" }) -join "`n"
+$salidaGate = (& (Obtener-PsExe) -NoProfile -ExecutionPolicy Bypass -File $gate -Modo sesion 2>&1 | ForEach-Object { "$_" }) -join "`n"
 if ($salidaGate -match "BLOQUEO") {
   $motivo = $salidaGate
   try { $motivo = [string]((($salidaGate | ConvertFrom-Json).hookSpecificOutput).additionalContext) } catch { }
@@ -89,31 +90,12 @@ if ($salidaGate -match "BLOQUEO") {
 }
 
 # --- 3. Localizar OpenCode, powershell, proyecto y prompt ---
-$oc = $null
-if ($env:LOCALAPPDATA) {
-  $p1 = Join-Path $env:LOCALAPPDATA "Programs\ai.opencode.desktop\resources\opencode-cli.exe"
-  if (Test-Path -LiteralPath $p1) { $oc = $p1 }
-}
-if (-not $oc -and $env:APPDATA) {
-  $d1 = Join-Path $env:APPDATA "ai.opencode.desktop\cli"
-  if (Test-Path -LiteralPath $d1) {
-    $f1 = Get-ChildItem -LiteralPath $d1 -Recurse -Filter opencode-cli.exe -ErrorAction SilentlyContinue |
-          Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if ($f1) { $oc = $f1.FullName }
-  }
-}
-if (-not $oc) {
-  foreach ($n in @("opencode", "opencode-cli")) {
-    $g = Get-Command $n -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($g -and $g.Source) { $oc = $g.Source; break }
-  }
-}
-if (-not $oc) { throw "No encuentro opencode-cli.exe" }
-$psExe = "powershell"
-$gps = Get-Command "powershell" -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($gps -and $gps.Source) { $psExe = $gps.Source }
+$oc = Buscar-OpenCodeCli
+if (-not $oc) { throw "No encuentro el CLI de OpenCode (opencode)" }
+$psExe = Obtener-PsExe
 if (-not (Test-Path -LiteralPath $Proyecto)) { throw "No existe el proyecto $Proyecto" }
-$Proyecto = (Resolve-Path -LiteralPath $Proyecto).Path.TrimEnd('\')
+$sep = [IO.Path]::DirectorySeparatorChar
+$Proyecto = (Resolve-Path -LiteralPath $Proyecto).Path.TrimEnd('\', '/')
 if (-not (Test-Path -LiteralPath $Prompt)) { throw "No existe el prompt $Prompt" }
 $promptAbs = (Resolve-Path -LiteralPath $Prompt).Path
 $texto = Get-Content -Raw -Encoding UTF8 -LiteralPath $promptAbs
@@ -125,16 +107,16 @@ $Respaldar = @($Respaldar | ForEach-Object { $_ -split ',' } | Where-Object { $_
 if ($Respaldar.Count -eq 0) {
   Write-Host "[oc-tarea] AVISO: sin -Respaldar; la tarea no tiene respaldo previo declarado"
 } else {
-  $destBase = Join-Path $Proyecto ("_respaldo-borrados\" + (Get-Date -Format "yyyy-MM-dd"))
+  $destBase = Join-Path $Proyecto (("_respaldo-borrados" + $sep) + (Get-Date -Format "yyyy-MM-dd"))
   foreach ($r in $Respaldar) {
     try {
       $abs = if ([System.IO.Path]::IsPathRooted($r)) { $r } else { Join-Path $Proyecto $r }
       if (-not (Test-Path -LiteralPath $abs)) { Write-Host "[oc-tarea] AVISO: no existe '$r', se salta (puede ser nuevo)"; continue }
-      $abs = (Resolve-Path -LiteralPath $abs).Path.TrimEnd('\')
-      if ($abs.StartsWith($Proyecto + "\", [System.StringComparison]::OrdinalIgnoreCase)) {
+      $abs = (Resolve-Path -LiteralPath $abs).Path.TrimEnd('\', '/')
+      if ($abs.StartsWith($Proyecto + $sep, [System.StringComparison]::OrdinalIgnoreCase)) {
         $rel = $abs.Substring($Proyecto.Length + 1)
       } else {
-        $rel = "_externo\" + ($abs -replace '^[A-Za-z]:', '' -replace '^\\+', '')
+        $rel = ("_externo" + $sep) + ($abs -replace '^[A-Za-z]:', '' -replace '^[\\/]+', '')
       }
       $dest = Join-Path $destBase $rel
       New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
@@ -159,9 +141,7 @@ function Probar-Escritura([string]$dir) {
 $logs = $Registros
 if (-not $logs) { $logs = Join-Path $PSScriptRoot "registros" }
 if (-not (Probar-Escritura $logs)) {
-  $base = $env:LOCALAPPDATA
-  if (-not $base) { $base = [IO.Path]::GetTempPath() }
-  $logs = Join-Path $base "empresa-orquestador\registros"
+  $logs = Join-Path (Obtener-DirDatos) "registros"
   if (-not (Probar-Escritura $logs)) { throw "No hay carpeta de registros escribible" }
 }
 $sello = Get-Date -Format "yyyy-MM-dd_HHmmss"
@@ -292,7 +272,7 @@ function Invocar-Intento {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   if ($Simulacion -eq 'reintentos') {
     # Hijo reconocible que imprime los reintentos 429 reales de OpenCode (con el prefijo ANSI exacto).
-    $archHijo = Join-Path $env:TEMP ("sim429-{0}-{1}.ps1" -f $PID, $NumIntento)
+    $archHijo = Join-Path ([IO.Path]::GetTempPath()) ("sim429-{0}-{1}.ps1" -f $PID, $NumIntento)
     '$i=0; while($i -lt 10){ $i++; Write-Output "$([char]27)[93m$([char]27)[1m! $([char]27)[0mretrying (attempt $i): Provider request failed with HTTP 429"; Start-Sleep -Seconds 1 }; Write-Output "OK"' |
       Set-Content -LiteralPath $archHijo -Encoding utf8
     $psi.FileName = $psExe
@@ -348,7 +328,7 @@ function Invocar-Intento {
           $res.Corte = $true
           $res.Num429 = $n429
           # Solo el hijo lanzado por este script y su arbol; nunca otros procesos opencode.
-          & taskkill /PID $hijo.Id /T /F 2>&1 | Out-Null
+          Detener-Arbol $hijo.Id
         }
       }
       continue
@@ -360,7 +340,7 @@ function Invocar-Intento {
   }
   if ($res.Estado -ne 'fin') {
     # Solo el hijo lanzado por este script y su arbol; nunca otros procesos opencode.
-    & taskkill /PID $hijo.Id /T /F 2>&1 | Out-Null
+    Detener-Arbol $hijo.Id
     try { [void]$hijo.WaitForExit(10000) } catch { }
     $res.Texto = ($salidaInt -join "`n")
     return $res
@@ -522,7 +502,7 @@ if (-not $Aceptacion) {
   Cerrar-Registro
   exit 0
 }
-$salida = & powershell -NoProfile -ExecutionPolicy Bypass -File $Aceptacion -Proyecto $Proyecto 2>&1 | ForEach-Object { "$_" }
+$salida = & $psExe -NoProfile -ExecutionPolicy Bypass -File $Aceptacion -Proyecto $Proyecto 2>&1 | ForEach-Object { "$_" }
 $ac = $LASTEXITCODE
 $w.WriteLine("`n[oc-tarea] --- salida literal de aceptacion ---`n" + ($salida -join "`n") + "`n[oc-tarea] aceptacion exit=$ac")
 $salida

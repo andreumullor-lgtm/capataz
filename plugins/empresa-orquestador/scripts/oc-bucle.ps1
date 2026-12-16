@@ -28,11 +28,12 @@ param(
 $ErrorActionPreference = "Stop"
 if ($env:OC_TAREA_NIVEL) { Write-Host "[oc-bucle] RECHAZADO: no se puede lanzar un bucle desde dentro de una tarea de OpenCode."; exit 3 }
 if (-not (Test-Path -LiteralPath $Proyecto)) { throw "No existe el proyecto $Proyecto" }
-$Proyecto = (Resolve-Path -LiteralPath $Proyecto).Path.TrimEnd('\')
+$Proyecto = (Resolve-Path -LiteralPath $Proyecto).Path.TrimEnd('\', '/')
+. (Join-Path $PSScriptRoot 'comun.ps1')
 $ocTarea = Join-Path $PSScriptRoot "oc-tarea.ps1"
 if (-not (Test-Path -LiteralPath $ocTarea)) { throw "Falta oc-tarea.ps1 junto a este script" }
 
-$dir = Join-Path $PSScriptRoot ("bucles\" + ($Nombre -replace '[^A-Za-z0-9._-]', '_'))
+$dir = Join-Path (Join-Path $PSScriptRoot "bucles") (($Nombre -replace '[^A-Za-z0-9._-]', '_'))
 New-Item -ItemType Directory -Force $dir | Out-Null
 $logB = Join-Path $dir "bucle.log"
 $hall = Join-Path $dir "hallazgos.md"
@@ -44,13 +45,13 @@ if (-not (Test-Path -LiteralPath $hall)) {
 function Log([string]$m) { $l = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Write-Host $l; Add-Content -LiteralPath $logB -Value $l -Encoding utf8 }
 function Latido { Set-Content -LiteralPath $latido -Value (Get-Date -Format "o") -Encoding ascii }
 function Contar-Hallazgos { @(Select-String -LiteralPath $hall -Pattern '^### VULN-' -ErrorAction SilentlyContinue).Count }
-function Matar-Arbol([int]$procId) { try { & taskkill.exe /T /F /PID $procId 2>&1 | Out-Null } catch { } }
+function Matar-Arbol([int]$procId) { Detener-Arbol $procId }
 
-# Evitar que Windows suspenda el equipo durante el bucle.
-try {
+# Evitar que Windows suspenda el equipo durante el bucle (solo Windows).
+if ($script:EsWindows) { try {
   Add-Type -Namespace OcB -Name Pw -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);' -ErrorAction Stop
   [void][OcB.Pw]::SetThreadExecutionState([uint32]2147483649)
-} catch { }
+} catch { } }
 
 # Enfoques de la ronda (rotan; una pasada = todos).
 $lista = @(
@@ -133,7 +134,8 @@ Que revisaste, cuantos hallazgos nuevos (IDs), que quedo sin revisar.
   $errF = Join-Path $dir ("ronda-{0}.err" -f $ronda)
   Log ("RONDA {0} enfoque='{1}' tope={2} min" -f $ronda, ($enfoque.Substring(0, [Math]::Min(60, $enfoque.Length))), $minTope)
   $argl = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Proyecto "{1}" -Prompt "{2}" -Titulo "bucle-{3}-r{4}" -Modelo "{5}"' -f $ocTarea, $Proyecto, $promptF, ($Nombre -replace '[^A-Za-z0-9._-]', '_'), $ronda, $Modelo
-  $p = Start-Process -FilePath "powershell.exe" -ArgumentList $argl -PassThru -WindowStyle Hidden -RedirectStandardOutput $outF -RedirectStandardError $errF
+  $opcVentana = @{}; if ($script:EsWindows) { $opcVentana.WindowStyle = "Hidden" }
+  $p = Start-Process -FilePath (Obtener-PsExe) -ArgumentList $argl -PassThru @opcVentana -RedirectStandardOutput $outF -RedirectStandardError $errF
   $t0 = Get-Date; $ultimoTam = -1; $ultimoCambio = Get-Date; $estadoR = "ok"
   while (-not $p.HasExited) {
     Start-Sleep -Seconds 15
@@ -147,7 +149,7 @@ Que revisaste, cuantos hallazgos nuevos (IDs), que quedo sin revisar.
   if ($p.HasExited) { try { $codigo = $p.ExitCode } catch { $codigo = -1 } } else { $codigo = -9 }
   # Tras matar, limpiar cualquier opencode-cli huerfano de ESTA ronda (titulo bucle-<nombre>-rN).
   try {
-    Get-CimInstance Win32_Process -Filter "Name='opencode-cli.exe'" | Where-Object { $_.CommandLine -like ("*bucle-" + ($Nombre -replace '[^A-Za-z0-9._-]', '_') + "-r" + $ronda + "*") } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Detener-ProcesosConPatron ("bucle-" + ($Nombre -replace '[^A-Za-z0-9._-]', '_') + "-r" + $ronda)
   } catch { }
   $despues = Contar-Hallazgos
   $nuevos = $despues - $antes

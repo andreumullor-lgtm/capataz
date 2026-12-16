@@ -1,102 +1,87 @@
-# empresa-orquestador (Claude Code + OpenCode + NVIDIA)
+# empresa-orquestador
 
-## Qué es
+**English** · [Español](README.es.md)
 
-Un orquestador para Claude Code. Tú das tareas a Claude (con el modelo que uses); Claude **no las ejecuta**: redacta un prompt autocontenido y un script de aceptación, y lanza el trabajo en **OpenCode** con el modelo grande de NVIDIA (`nvidia/nvidia/nemotron-3-ultra-550b-a55b`). Si ese modelo se satura o falla, la tarea baja sola al siguiente de la cadena (ver "Modelos y límites"). Dentro de OpenCode, el agente `direccion` segmenta la tarea y la reparte entre departamentos (desarrollo, comités, etc.). Al terminar, Claude verifica **fuera de OpenCode** con el script de aceptación: solo `ACEPTACION=OK` cuenta como completado.
+A Claude Code plugin that turns Claude into a project manager and **OpenCode** into the workforce.
 
-Los 321 agentes (39 propios + 282 de catálogo) viajan dentro del plugin como carga útil para OpenCode (`opencode/agents/`). **No se cargan en Claude Code**, así que no consumen contexto allí.
+You give Claude a task. Claude does **not** do the work itself. It writes a self-contained prompt and an **executable acceptance script**, then launches the job in OpenCode running NVIDIA models. Inside OpenCode, a `direccion` (management) agent splits the task across department heads and specialist agents. When the job ends, Claude runs the acceptance script **outside** OpenCode: only `ACEPTACION=OK` counts as done. If anything is wrong, Claude sends a correction prompt back and checks again.
 
-## Requisitos obligatorios
-
-Sin esto el plugin no funciona: el control de arranque bloquea la skill y `oc-tarea.ps1` se niega a lanzar.
-
-- **OpenCode instalado.**
-- **API de NVIDIA funcionando con tu clave** (por ejemplo la variable `NVIDIA_API_KEY` o el método de credenciales de OpenCode). No se incluye ninguna clave.
-- **Agentes instalados en OpenCode** con `scripts/instalar-agentes-opencode.ps1` (ver abajo).
-- Windows y PowerShell 5.1 o superior.
-
-## Instalación en Claude Code
-
-```powershell
-claude plugin marketplace add andreumullor-lgtm/empresa-orquestador   # o una ruta local
-claude plugin install empresa-orquestador@empresa-orquestador
+```
+you ──► Claude Code ──► prompt + acceptance script
+                          │
+                          ▼
+                 OpenCode (NVIDIA models)
+                 direccion ─► department heads (D01–D25) ─► 321 specialist agents
+                          │
+                          ▼
+           Claude runs the acceptance script ─► ACEPTACION=OK / correction loop
 ```
 
-## Instalar los agentes en OpenCode
+## Why use it
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 [-Destino <dir>] [-SinCatalogo] [-Simular]
-```
+- **Cheap execution, careful review.** The heavy work runs on NVIDIA models through OpenCode; Claude only plans and verifies.
+- **"Done" means tested.** A task is complete only when a script you can read and rerun exits 0.
+- **Automatic backup** of every file a task will touch, before OpenCode starts.
+- **Model fallback chain.** If a model is rate-limited (429) or down, the task moves to the next model automatically.
+- **A ready-made agent company.** 321 agents in 25 departments (engineering, QA, security, legal, marketing, SEO, design…), plus review committees that debate and vote before risky changes.
+- **No Claude context cost.** The agents ship as OpenCode payload; they are never loaded into Claude Code.
 
-**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; `opencode.json` solo se copia si no existe, nunca se pisa. `-SinCatalogo` instala solo el núcleo (39) y `-Simular` no escribe nada.
+## Requirements
 
-## El flujo
+- [Claude Code](https://claude.com/claude-code).
+- [OpenCode](https://opencode.ai) installed.
+- A working **NVIDIA API key** (for example `NVIDIA_API_KEY`, or OpenCode's credential setup). No key is included.
+- **Windows** with PowerShell 5.1+, or **macOS / Linux** with PowerShell 7 (`pwsh`).
 
-1. Instalas el plugin (requiere OpenCode y NVIDIA operativos).
-2. Mandas tareas a Claude.
-3. Claude redacta el prompt (`templates/prompt-tarea.md`) y el script de aceptación (`templates/aceptacion-ejemplo.ps1`) y los lanza con `scripts/oc-tarea.ps1` (modelo ultra por defecto; `-TiempoMax <s>`, por defecto 1800 en total, mata el proceso hijo y su árbol y sale con 124; `-TiempoSinSalida <s>`, por defecto 180, mata el hijo si pasa ese tiempo sin ninguna salida; `-Reintentos <n>`, por defecto 3 intentos con el mismo modelo, esperando 20 s y 60 s, solo si no hubo salida del agente; ante un error recuperable (429, 401, 5xx, timeout) pasa al siguiente modelo de la cadena; `-MaxReintentos429 <n>`, por defecto 3 (o la variable `OC_MAX_REINTENTOS_429`; 0 lo desactiva), corta los reintentos internos de OpenCode por 429 y pasa al siguiente modelo; `-Ligera` usa el modelo ligero y solo debe usarse si el usuario lo pide expresamente). La salida del agente se escribe en el registro en directo.
-4. `direccion` reparte entre departamentos según el contexto.
-5. Claude verifica con el script de aceptación: solo `ACEPTACION=OK` cuenta.
+Without these the plugin refuses to run: a start-up check blocks the skill and the launcher exits.
 
-Reparto: tarea **simple** = un proyecto y menos de 3 archivos (un único ejecutor más script); **compuesta** = 2 o más proyectos o 3 o más archivos (Dirección reparte con subagentes: jefe del departamento, ramas, y valida un departamento distinto). Los `comite-*` son de **consulta**: debaten y votan, no ejecutan. Los `council-*` no están incluidos (ver `EXCLUIDOS.md`).
+## Install
 
-El registro de cada tarea va a `scripts/registros/` o, si no es escribible (la caché del plugin puede ser de solo lectura), a `%LOCALAPPDATA%\empresa-orquestador\registros`; también se puede fijar con `-Registros <ruta>`.
+1. Add the plugin to Claude Code:
 
-## Ver el progreso en directo
+   ```powershell
+   claude plugin marketplace add andreumullor-lgtm/empresa-orquestador
+   claude plugin install empresa-orquestador@empresa-orquestador
+   ```
 
-`scripts/ver-tareas.ps1` muestra el registro de las tareas en tiempo real y resalta en color los cambios de modelo, los cortes 429 y los avisos. Con `-Log <archivo>` sigue una sola tarea y termina al acabar (pensado para una pestaña de terminal por tarea); sin `-Log` sigue siempre la tarea más reciente de `scripts/registros/` o `%LOCALAPPDATA%\empresa-orquestador\registros` (o la carpeta de `-Registros <dir>`).
+2. Install the agents into OpenCode. **This changes your OpenCode configuration.** Existing agents with different content are backed up first, and an existing `opencode.json` is never overwritten. Try `-Simular` (dry run) first.
 
-## Modelos y límites (v0.2.4)
+   ```powershell
+   # Windows
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 -Simular
+   # macOS / Linux
+   pwsh -NoProfile -File scripts/instalar-agentes-opencode.ps1 -Simular
+   ```
 
-Cadena de fallback (orden): `nvidia/nvidia/nemotron-3-ultra-550b-a55b` → `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` → `nvidia/stepfun-ai/step-5-preview` → `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` → `opencode/deepseek-v4.1-flash-free` → `opencode/nemotron-3.5-super-vl-free` → `opencode/big-pickle`.
+   Options: `-Destino <dir>` (OpenCode config folder; default `OPENCODE_CONFIG_DIR` or `~/.config/opencode`), `-SinCatalogo` (core agents only), `-ConExtras` (also install the optional `extras` pack), `-Simular` (dry run).
 
-Límites medidos (2026-12-11): ultra y lightning, máx. 4 peticiones simultáneas; mantener cada modelo por debajo de 20 peticiones/min.
+3. Start a Claude Code session and ask for a task. Claude uses the `orquestar-con-opencode` skill.
 
-Reparto por agente (según posición en la cadena):
-- `OC_M_PESADO` = modelo actual de la cadena
-- `OC_M_MEDIO` = modelo en índice max(2, índice_actual) → step-5 por defecto
-- `OC_M_PRUEBAS` = modelo en índice max(1, índice_actual) → super-vl por defecto
+## What's inside
 
-El script detecta errores recuperables (429, 401, 500-504 con contexto; rate limit, quota, timeout, overloaded, ECONNRESET) en las **últimas 40 líneas** del registro para evitar falsos positivos.
+| Folder | Content |
+| --- | --- |
+| `opencode/agents/nucleo` | 29 core agents: `direccion`, 25 department heads, general committees. |
+| `opencode/agents/catalogo` | 282 specialist agents, mostly from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
+| `opencode/agents/extras` | 10 optional agents tied to Spain and to specific websites (GDPR/LSSI, Spanish electrical code, Spanish copywriting, site committees). Not installed by default. |
+| `scripts/` | `oc-tarea.ps1` (launcher), `gate-opencode.ps1` (start-up check), `instalar-agentes-opencode.ps1`, `ver-tareas.ps1` (live log viewer), `oc-bucle.ps1` (long security-review loop). |
+| `templates/` | Prompt and acceptance-script templates. |
 
-Simulaciones para pruebas: `OC_TAREA_SIMULAR_FALLO` (lista de modelos a simular fallo HTTP 429) y `OC_TAREA_SIMULAR_REINTENTOS`.
+The full department map is in [docs/estructura.md](docs/estructura.md).
 
-`-Modelo auto` usa el primer modelo NVIDIA con hueco libre en la cola (ultra, super-vl, step-5, lightning).
+## Language
 
-Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus ramas, `OC_M_PRUEBAS`; el resto de subagentes, `OC_M_MEDIO` (en `opencode.json`, `"model": "{env:OC_M_MEDIO}"`).
+The agents, the skill and the script messages are written in **Spanish**. The models work fine with tasks written in English, and Claude reads the Spanish instructions without problems. Translations of the core agents are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## Cambios
+## Known limits
 
-- **0.2.6**: la prueba de aceptación vuelve a pasar (agentes siempre en LF; recuento real de 321 agentes).
-- **0.2.5**: monitor de tareas en directo (`scripts/ver-tareas.ps1`), una pestaña por tarea.
-- **0.2.4**: cadena de fallback de modelos; corte de reintentos 429 (`-MaxReintentos429`); reparto de modelos por agente; salida en directo en el registro; el control de arranque ya no bloquea si ultra está saturado; puertas de comité y lecciones en Dirección, jefes y comités.
-- **0.2.3**: automejora (Dirección y jefes leen lecciones aprobadas y proponen nuevas).
+- Tested on Windows. macOS and Linux are supported in the code (PowerShell 7) but not yet tested; reports are welcome.
+- Only NVIDIA models (with OpenCode free models as the last fallback). Other providers are not wired in yet.
+- Killing a silent child process may leave the OpenCode session running in the background, so a retry can repeat actions. Write idempotent tasks.
+- The free NVIDIA tier can queue or rate-limit requests; availability is not guaranteed.
 
-## Limitaciones honestas
+More detail (model chain, limits, flags) is in the [Spanish README](README.es.md).
 
-- Control **blando**: un plugin no puede impedir su instalación y se pueden desactivar los hooks; el lanzador `oc-tarea.ps1` sí se niega a funcionar sin los requisitos.
-- Solo Windows/PowerShell.
-- El reparto Dirección -> departamentos se ha probado con una tarea compuesta pequeña (dos proyectos; el registro mostró llamadas a jefe-d05, jefe-d11 y jefe-d08), no con tareas grandes.
-- Al matar el proceso hijo por silencio, la sesión ya enviada a OpenCode puede seguir ejecutándose en segundo plano (se observó que un hijo matado a 1 s terminó igualmente su trabajo). Un reintento puede por tanto duplicar acciones: redacta tareas idempotentes.
-- El control de arranque prueba los modelos NVIDIA en orden (ultra, super-vl, step-5, lightning; 30 s como máximo cada uno) y basta con que responda uno. Una clave inválida (401) sigue bloqueando. No se puede garantizar la disponibilidad de la capa gratuita de NVIDIA; al llegar a los modelos `opencode/*` el registro avisa con `AVISO TITULAR`.
-- El corte de reintentos 429 y el reparto por agente se han probado con simulaciones, todavía no con un 429 real de NVIDIA en una tarea grande.
-- Solo se comprueba que un modelo `nvidia/*` responde, no que sea gratuito (depende de tu cuenta).
-- El coste de contexto de los 321 agentes ya no aplica en Claude, porque no se cargan allí.
+## License
 
-## Licencia (resumen)
-
-MIT. El catálogo deriva en gran parte de [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT); ver `THIRD-PARTY-NOTICES.md` en la raíz del repositorio y `opencode/agents/catalogo/LICENSE-agency-agents.txt`.
-## Estructura del repositorio
-
-- `.claude-plugin/marketplace.json`: marketplace `empresa-orquestador` con un único plugin.
-- `plugins/empresa-orquestador/`: el plugin (skill, hook de control, scripts, plantillas y agentes de OpenCode). Nada referencia rutas fuera de esta carpeta.
-- `docs/estructura.md`: mapa Dirección > jefes > ramas > agentes.
-- `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `convertir-agentes.mjs`.
-
-## Mantenimiento
-
-Los agentes de `plugins/empresa-orquestador/opencode/agents/` se editan directamente. `tools/convertir-agentes.mjs` normaliza el frontmatter (name, description, mode) de un directorio de agentes; el paso de limpieza de datos privados del autor no se publica. Antes de aceptar cambios, ejecuta `powershell -NoProfile -ExecutionPolicy Bypass -File tools/aceptacion-plugin.ps1` (debe dar `ACEPTACION=OK`).
-
-Nota: `convertir-agentes.mjs` viene de la versión previa del repositorio; sus rutas por defecto apuntan a ese diseño y habrá que adaptarlas (la salida de agentes ahora va a `plugins/empresa-orquestador/opencode/agents/{nucleo,catalogo}`).
-
-Avisos y terceros: ver `THIRD-PARTY-NOTICES.md` y `EXCLUIDOS.md`. Licencia MIT (`LICENSE`).
+MIT. The agent catalogue derives largely from [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
