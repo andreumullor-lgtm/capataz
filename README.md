@@ -6,13 +6,13 @@
 
 A Claude Code plugin that turns Claude into a project manager and **OpenCode** into the workforce.
 
-You give Claude a task. Claude does **not** do the work itself. It writes a self-contained prompt and an **executable acceptance script**, then launches the job in OpenCode running NVIDIA models. Inside OpenCode, a `direccion` (management) agent splits the task across department heads and specialist agents. When the job ends, Claude runs the acceptance script **outside** OpenCode: only `ACEPTACION=OK` counts as done. If anything is wrong, Claude sends a correction prompt back and checks again.
+You give Claude a task. Claude does **not** do the work itself. It writes a self-contained prompt and an **executable acceptance script**, then launches the job in OpenCode, on NVIDIA models by default. Inside OpenCode, a `direccion` (management) agent splits the task across department heads and specialist agents. When the job ends, Claude runs the acceptance script **outside** OpenCode: only `ACEPTACION=OK` counts as done. If anything is wrong, Claude sends a correction prompt back and checks again.
 
 ```
 you ──► Claude Code ──► prompt + acceptance script
                           │
                           ▼
-                 OpenCode (NVIDIA models)
+                 OpenCode (NVIDIA by default)
                  direccion ─► department heads (D01–D25) ─► 322 specialist agents
                           │
                           ▼
@@ -21,10 +21,10 @@ you ──► Claude Code ──► prompt + acceptance script
 
 ## Why use it
 
-- **Cheap execution, careful review.** The heavy work runs on NVIDIA models through OpenCode; Claude only plans and verifies.
+- **Cheap execution, careful review.** The heavy work runs on NVIDIA models, or any others you configure, through OpenCode; Claude only plans and verifies.
 - **"Done" means tested.** A task is complete only when a script you can read and rerun exits 0.
 - **Automatic backup** of every file a task will touch, before OpenCode starts.
-- **Model fallback chain.** If a model is rate-limited (429) or down, the task moves to the next model automatically.
+- **Model fallback chain.** If a model is rate-limited (429) or down, the task moves to the next model automatically, which continues the same OpenCode session instead of starting over.
 - **A ready-made agent company.** 322 agents in 25 departments (engineering, QA, security, legal, marketing, SEO, design…), plus review committees that debate and vote before risky changes.
 - **No Claude context cost.** The agents ship as OpenCode payload; they are never loaded into Claude Code.
 - **Lean OpenCode context.** `direccion` only sees department heads and committees, each head only sees its own branches, specialists cannot launch subagents, and reserve departments are not installed by default. Measured: a specialist call went from 39k to 22.7k context tokens.
@@ -32,8 +32,8 @@ you ──► Claude Code ──► prompt + acceptance script
 ## Requirements
 
 - [Claude Code](https://claude.com/claude-code).
-- [OpenCode](https://opencode.ai) installed.
-- A working **NVIDIA API key** (for example `NVIDIA_API_KEY`, or OpenCode's credential setup). No key is included.
+- [OpenCode](https://opencode.ai) **2** installed (`npm i -g @opencode/cli@latest`). OpenCode 1.x, the `opencode-ai` package, is not supported: it cannot read the permissions of these agents.
+- A working model provider in OpenCode. By default, an **NVIDIA API key** (for example `NVIDIA_API_KEY`, or OpenCode's credential setup). No key is included. See [Other models](#other-models).
 - **Windows** with PowerShell 5.1+, or **macOS / Linux** with PowerShell 7 (`pwsh`).
 
 Without these the plugin refuses to run: a start-up check blocks the skill and the launcher exits.
@@ -62,6 +62,19 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
 
 3. Start a Claude Code session and ask for a task. Claude uses the `orquestar-con-opencode` skill.
 
+## Other models
+
+To use other providers, create `capataz.json` in your OpenCode config folder (`~/.config/opencode`):
+
+```json
+{
+  "modelos": ["anthropic/claude-sonnet-5-5", "openrouter/some/model"],
+  "ligero": "anthropic/claude-haiku-5-5"
+}
+```
+
+`modelos` is the chain, in order: the first one does the work and the next ones take over if it fails. Use the names that `opencode models` prints. `ligero` is optional and is only used with `-Ligera`. **Paid providers will charge you for every task.**
+
 ## What's inside
 
 | Folder | Content |
@@ -82,8 +95,7 @@ The agents, the skill and the script messages are written in **Spanish**. The mo
 ## Known limits
 
 - Used with real models on Windows only. On macOS and Linux (PowerShell 7) the scripts pass the automated tests, which use a fake OpenCode; reports are welcome.
-- Only NVIDIA models (with OpenCode free models as the last fallback). Other providers are not wired in yet.
-- Killing a silent child process may leave the OpenCode session running in the background, so a retry can repeat actions. Write idempotent tasks.
+- If a command is running when a silent task is killed, it may finish in the background. Write idempotent tasks.
 - The free NVIDIA tier can queue or rate-limit requests; availability is not guaranteed.
 
 More detail (model chain, limits, flags) is in the [Spanish README](README.es.md).

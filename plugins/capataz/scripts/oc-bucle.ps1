@@ -7,12 +7,12 @@
 # Cuando recibe PARAR escribe FIN.json y VERIFICAR-OPUS.md; solo entonces Claude lanza la verificacion con Opus.
 # Uso:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File oc-bucle.ps1 -Nombre mi-web -Proyecto "<carpeta del proyecto>" [-HorasMax 10]
-#     [-MinutosRonda 40] [-MinutosSinSalida 12] [-Modelo nvidia/nvidia/nemotron-3-ultra-550b-a55b]
+#     [-MinutosRonda 40] [-MinutosSinSalida 12] [-Modelo proveedor/modelo]
 #     [-MaxFallosSeguidos 3] [-MaxRondasSinNovedad 6] [-Enfoques <archivo con un enfoque por linea>]
 #   -HorasMax (0 = sin limite): al llegar, NO termina: deja de lanzar rondas y espera la orden del usuario (estado 'esperando orden').
 #   Con -MaxFallosSeguidos fallos seguidos o -MaxRondasSinNovedad rondas sin novedades baja el ritmo (espera 15 min entre rondas).
 # Control: crear el archivo PAUSA en la carpeta del bucle lo pausa; borrarlo lo reanuda. Crear el archivo PARAR lo detiene
-#   limpiamente tras la ronda en curso (o ya, si se mata la ronda). Estado en opencode\bucles\<Nombre>\ (estado.json, latido.txt,
+#   limpiamente tras la ronda en curso (o ya, si se mata la ronda). Estado en <datos>\bucles\<Nombre>\, con <datos> = Obtener-DirDatos de comun.ps1 (estado.json, latido.txt,
 #   bucle.log, hallazgos.md, ronda-N.out).
 param(
   [Parameter(Mandatory)] [string]$Nombre,
@@ -20,7 +20,7 @@ param(
   [double]$HorasMax = 0,
   [int]$MinutosRonda = 40,
   [int]$MinutosSinSalida = 12,
-  [string]$Modelo = "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  [string]$Modelo = "",
   [int]$MaxFallosSeguidos = 3,
   [int]$MaxRondasSinNovedad = 6,
   [string]$Enfoques = ""
@@ -33,7 +33,7 @@ $Proyecto = (Resolve-Path -LiteralPath $Proyecto).Path.TrimEnd('\', '/')
 $ocTarea = Join-Path $PSScriptRoot "oc-tarea.ps1"
 if (-not (Test-Path -LiteralPath $ocTarea)) { throw "Falta oc-tarea.ps1 junto a este script" }
 
-$dir = Join-Path (Join-Path $PSScriptRoot "bucles") (($Nombre -replace '[^A-Za-z0-9._-]', '_'))
+$dir = Join-Path (Join-Path (Obtener-DirDatos) "bucles") (($Nombre -replace '[^A-Za-z0-9._-]', '_'))
 New-Item -ItemType Directory -Force $dir | Out-Null
 $logB = Join-Path $dir "bucle.log"
 $hall = Join-Path $dir "hallazgos.md"
@@ -76,6 +76,7 @@ if ($Enfoques -and (Test-Path -LiteralPath $Enfoques)) { $lista = @(Get-Content 
 # Un PARAR de una ejecucion anterior terminaria este bucle nada mas empezar.
 if (Hay-Parar) { Remove-Item -LiteralPath (Join-Path $dir "PARAR") -Force; Log "Retirado un archivo PARAR de una ejecucion anterior" }
 
+Log "Carpeta del bucle (PAUSA, PARAR, hallazgos.md): $dir"
 $inicio = Get-Date
 $limite = $inicio.AddHours([Math]::Max($HorasMax, 0.01))
 $ronda = 0; $fallosSeg = 0; $sinNovedad = 0; $motivo = ""
@@ -139,7 +140,8 @@ Que revisaste, cuantos hallazgos nuevos (IDs), que quedo sin revisar.
   $outF = Join-Path $dir ("ronda-{0}.out" -f $ronda)
   $errF = Join-Path $dir ("ronda-{0}.err" -f $ronda)
   Log ("RONDA {0} enfoque='{1}' tope={2} min" -f $ronda, ($enfoque.Substring(0, [Math]::Min(60, $enfoque.Length))), $minTope)
-  $argl = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Proyecto "{1}" -Prompt "{2}" -Titulo "bucle-{3}-r{4}" -Modelo "{5}" -TiempoMax {6} -TiempoSinSalida {7}' -f $ocTarea, $Proyecto, $promptF, ($Nombre -replace '[^A-Za-z0-9._-]', '_'), $ronda, $Modelo, [int]($minTope * 60), ($MinutosSinSalida * 60)
+  $argl = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Proyecto "{1}" -Prompt "{2}" -Titulo "bucle-{3}-r{4}" -TiempoMax {5} -TiempoSinSalida {6}' -f $ocTarea, $Proyecto, $promptF, ($Nombre -replace '[^A-Za-z0-9._-]', '_'), $ronda, [int]($minTope * 60), ($MinutosSinSalida * 60)
+  if ($Modelo) { $argl += ' -Modelo "' + $Modelo + '"' }
   $opcVentana = @{}; if ($script:EsWindows) { $opcVentana.WindowStyle = "Hidden" }
   $p = Start-Process -FilePath (Obtener-PsExe) -ArgumentList $argl -PassThru @opcVentana -RedirectStandardOutput $outF -RedirectStandardError $errF
   $null = $p.Handle   # sin esto, PowerShell 5.1 no devuelve ExitCode al terminar

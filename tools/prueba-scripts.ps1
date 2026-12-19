@@ -28,17 +28,32 @@ New-Item -ItemType Directory -Force $agentes | Out-Null
 $version = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path (Join-Path $t 'plugin') '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
 [IO.File]::WriteAllText((Join-Path $agentes '.capataz-version'), $version)
 
-# OpenCode falso: apunta cada llamada y guarda el ultimo mensaje recibido. FALSO_MODO=rechazo|cuelgue simula un proxy caido.
+# OpenCode falso: apunta cada llamada (argumentos en args.txt) y guarda el ultimo mensaje recibido.
+#   FALSO_MODO=rechazo|cuelgue simula un proxy caido. FALSO_VIEJO=1 simula una version que no sabe crear sesiones con --session.
+#   FALSO_FALLA=<modelo>=limite|reintentos hace fallar la tarea con ese modelo despues de haber trabajado.
 $js = @'
 #!/usr/bin/env node
 const fs = require('fs'), path = require('path');
 const a = process.argv.slice(2), msg = a[a.length - 1], d = process.env.FALSO_DIR, modo = process.env.FALSO_MODO;
+const valor = n => a.includes(n) ? a[a.indexOf(n) + 1] : '';
+if (msg === '--help') {
+  console.log('  --session, -s string      Session ID to continue' + (process.env.FALSO_VIEJO ? '' : ', or to create if it does not exist'));
+  process.exit(0);
+}
+if (msg === '--version') { console.log(process.env.FALSO_V1 ? '1.19.6' : 'opencode v2.5.0'); process.exit(0); }
 fs.appendFileSync(path.join(d, 'llamadas.txt'), 'x');
-if (modo) {
+const tarea = msg !== 'Responde solo OK';
+if (tarea) fs.appendFileSync(path.join(d, 'args.txt'), JSON.stringify({ modelo: valor('--model'), sesion: valor('--session'), msg }) + '\n');
+const [malo, fallo] = (process.env.FALSO_FALLA || '').split('=');
+if (tarea && malo && valor('--model') === malo) {
+  console.log('$ echo hecho > paso1.txt');
+  if (fallo === 'limite') { console.error('\x1b[91m\x1b[1mError: \x1b[0mFree usage limit reached. Connect a provider.'); process.exitCode = 1; }
+  else { let n = 1; setInterval(() => console.error('\x1b[93m\x1b[1m! \x1b[0mretrying (attempt ' + (++n) + '): Too Many Requests'), 200); }
+} else if (modo) {
   console.error('Error: connect ECONNREFUSED 127.0.0.1:8787');
   if (modo === 'cuelgue') setTimeout(() => {}, 120000); else process.exitCode = 1;
 } else {
-  if (msg !== 'Responde solo OK') fs.writeFileSync(path.join(d, 'mensaje.txt'), msg);
+  if (tarea) fs.writeFileSync(path.join(d, 'mensaje.txt'), msg);
   console.log('OK');
 }
 '@
@@ -51,7 +66,7 @@ if ($esWindows) {
   & chmod +x $f
 }
 . (Join-Path $scripts 'comun.ps1')
-$nombresEnv = @('PATH', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP', 'TMPDIR', 'OPENCODE_CONFIG_DIR', 'FALSO_DIR', 'FALSO_MODO', 'OC_TAREA_NIVEL')
+$nombresEnv = @('PATH', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP', 'TMPDIR', 'OPENCODE_CONFIG_DIR', 'FALSO_DIR', 'FALSO_MODO', 'FALSO_FALLA', 'FALSO_VIEJO', 'FALSO_V1', 'OC_TAREA_NIVEL', 'CAPATAZ_DATOS')
 $envPrevio = @{}
 foreach ($n in $nombresEnv) { $envPrevio[$n] = [Environment]::GetEnvironmentVariable($n) }
 
@@ -82,16 +97,18 @@ try {
   $env:PATH = $dirs.bin + [IO.Path]::PathSeparator + $env:PATH
   $env:LOCALAPPDATA = Join-Path $t 'local'; $env:APPDATA = Join-Path $t 'roaming'
   $env:OPENCODE_CONFIG_DIR = $dirs.cfg
-  $env:FALSO_MODO = $null; $env:OC_TAREA_NIVEL = $null
+  $env:FALSO_MODO = $null; $env:FALSO_FALLA = $null; $env:FALSO_VIEJO = $null; $env:FALSO_V1 = $null; $env:OC_TAREA_NIVEL = $null
+  $datos = Join-Path $t 'datos'; $env:CAPATAZ_DATOS = $datos
+  $antes = @(Get-ChildItem -LiteralPath $scripts | ForEach-Object { $_.Name })
 
   # --- Casos lentos, en segundo plano ---
   # Control de arranque con un OpenCode que avisa de conexion rechazada y se queda colgado.
   $env:TEMP = $dirs.tmp2; $env:TMP = $dirs.tmp2; $env:TMPDIR = $dirs.tmp2; $env:FALSO_DIR = $dirs.tmp2; $env:FALSO_MODO = 'cuelgue'
   $relojGate = [Diagnostics.Stopwatch]::StartNew()
-  $pGate = Arrancar 'gate-opencode.ps1' '-Modo sesion'; $procesos += $pGate
+  $pGate = Arrancar 'gate-opencode.ps1' '-Modo tarea'; $procesos += $pGate
   $env:TEMP = $dirs.tmp; $env:TMP = $dirs.tmp; $env:TMPDIR = $dirs.tmp; $env:FALSO_DIR = $dirs.visto; $env:FALSO_MODO = $null
   # Bucle pausado desde el principio: el fallo aparecia a los 40 s. Queda un PARAR de una ejecucion anterior.
-  $dirBucle = Join-Path (Join-Path $scripts 'bucles') 'b'
+  $dirBucle = Join-Path (Join-Path $datos 'bucles') 'b'
   New-Item -ItemType Directory -Force $dirBucle | Out-Null
   Escribir (Join-Path $dirBucle 'PAUSA') ''
   Escribir (Join-Path $dirBucle 'PARAR') ''
@@ -155,17 +172,48 @@ try {
   $ultima = @(Get-Content -LiteralPath $log.FullName)[-1]
   Caso 'una tarea sin tiempo deja linea final en el registro (el visor se cierra)' ($r.codigo -eq 124 -and $ultima -eq '[oc-tarea] FIN exit=124') @("exit $($r.codigo); ultima linea: $ultima")
 
+  # --- Limite de la aceptacion ---
+  Escribir $ac 'param($Proyecto) "empiezo"; Start-Sleep -Seconds 50; exit 0'
+  $reloj = [Diagnostics.Stopwatch]::StartNew()
+  $r = Tarea @('-Aceptacion', $ac, '-TiempoAceptacion', '3')
+  Caso 'una aceptacion colgada se corta y cuenta como FALLIDA' ($r.codigo -eq 1 -and $reloj.Elapsed.TotalSeconds -lt 40 -and ($r.salida -match 'ACEPTACION=FALLIDA') -and ($r.salida -match 'limite de 3 s')) $r.salida
+
+  # --- Modelos y relevo ---
+  $argsF = Join-Path $dirs.visto 'args.txt'
+  function Llamadas { @(Get-Content -LiteralPath $argsF -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json }) }
+  Remove-Item -LiteralPath $argsF -Force; $null = Tarea @()
+  Caso 'sin capataz.json se usa la cadena por defecto' (@(Llamadas)[0].modelo -eq 'nvidia/nvidia/nemotron-3-ultra-550b-a55b') (Get-Content -LiteralPath $argsF)
+  $conf = Join-Path $dirs.cfg 'capataz.json'
+  Escribir $conf '{"modelos":["uno/a","dos/b"]}'
+  foreach ($falla in @('limite', 'reintentos')) {
+    Remove-Item -LiteralPath $argsF -Force; $env:FALSO_FALLA = "uno/a=$falla"
+    $r = Tarea @(); $l = @(Llamadas)
+    Caso "relevo tras '$falla': el segundo modelo continua la misma sesion" ($r.codigo -eq 0 -and $l.Count -eq 2 -and $l[0].modelo -eq 'uno/a' -and $l[1].modelo -eq 'dos/b' -and $l[0].sesion -match '^ses_\w+$' -and $l[1].sesion -eq $l[0].sesion -and $l[1].msg -match 'Continuala' -and $l[1].msg.Contains($prompt)) (@(Get-Content -LiteralPath $argsF) + $r.salida)
+  }
+  Remove-Item -LiteralPath $argsF -Force; $env:FALSO_FALLA = 'uno/a=limite'; $env:FALSO_VIEJO = '1'
+  $r = Tarea @(); $l = @(Llamadas); $env:FALSO_VIEJO = $null; $env:FALSO_FALLA = $null
+  Caso 'con un OpenCode que no crea sesiones, avisa al segundo modelo y no usa --session' ($r.codigo -eq 0 -and $l.Count -eq 2 -and -not $l[1].sesion -and $l[1].msg -match 'no lo repitas') (@(Get-Content -LiteralPath $argsF) + $r.salida)
+  Remove-Item -LiteralPath $argsF -Force; $null = Tarea @('-Ligera')
+  Caso '-Ligera usa el ultimo principal si capataz.json no dice otro' (@(Llamadas)[0].modelo -eq 'dos/b') (Get-Content -LiteralPath $argsF)
+  Escribir $conf '{"modelos":["sin-barra"]}'; $r = Tarea @()
+  Caso 'un modelo mal escrito en capataz.json se rechaza con el motivo' ($r.codigo -eq 2 -and (($r.salida -join ' ') -match 'sin-barra')) $r.salida
+  Remove-Item -LiteralPath $conf -Force
+  $sobra = @(Get-ChildItem -LiteralPath $scripts | ForEach-Object { $_.Name } | Where-Object { $antes -notcontains $_ })
+  Caso 'no se escribe nada en la carpeta del plugin' ($sobra.Count -eq 0 -and (Test-Path -LiteralPath (Join-Path $datos 'cola'))) $sobra
+
   # --- Control de arranque ---
   $cache = Join-Path $dirs.tmp 'capataz-gate.json'; $llamadas = Join-Path $dirs.visto 'llamadas.txt'
   foreach ($f in @($cache, $llamadas)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+  $r = Correr 'gate-opencode.ps1' @('-Modo', 'sesion')
+  Caso 'al iniciar sesion no llama a ningun modelo' ($r.salida.Count -eq 0 -and -not (Test-Path -LiteralPath $llamadas)) $r.salida
   Rename-Item -LiteralPath $agentes 'agents-fuera'
-  $r = Correr 'gate-opencode.ps1' @()
+  $r = Correr 'gate-opencode.ps1' @('-Modo', 'tarea')
   Rename-Item -LiteralPath (Join-Path $dirs.cfg 'agents-fuera') 'agents'
   Caso 'sin agentes instalados bloquea sin gastar una llamada a un modelo' (($r.salida -join ' ') -match 'agentes no instalados' -and -not (Test-Path -LiteralPath $llamadas)) $r.salida
-  $r = Correr 'gate-opencode.ps1' @()
+  $r = Correr 'gate-opencode.ps1' @('-Modo', 'tarea')
   Caso 'al instalar los agentes desaparece el bloqueo en el acto' ($r.salida.Count -eq 0) $r.salida
   Remove-Item -LiteralPath $cache, $llamadas -Force -ErrorAction SilentlyContinue
-  $env:FALSO_MODO = 'rechazo'; $r = Correr 'gate-opencode.ps1' @(); $env:FALSO_MODO = $null
+  $env:FALSO_MODO = 'rechazo'; $r = Correr 'gate-opencode.ps1' @('-Modo', 'tarea'); $env:FALSO_MODO = $null
   Caso 'con la conexion rechazada da el motivo y no prueba mas modelos' (($r.salida -join ' ') -match 'conexion rechazada' -and (Get-Item -LiteralPath $llamadas).Length -eq 1) $r.salida
 
   # --- Instalador ---
@@ -178,6 +226,9 @@ try {
   Escribir (Join-Path $roto 'opencode.json') '{ "agents": { '
   $r = Correr 'instalar-agentes-opencode.ps1' @('-Destino', $roto, '-SinCatalogo')
   Caso 'con un opencode.json ilegible avisa y no toca nada' ($r.codigo -ne 0 -and -not (Test-Path -LiteralPath (Join-Path $roto 'agents')) -and (($r.salida -join ' ') -match 'No se ha cambiado nada')) $r.salida
+  $v1 = Join-Path $t 'inst-v1'; $env:FALSO_V1 = '1'
+  $r = Correr 'instalar-agentes-opencode.ps1' @('-Destino', $v1, '-SinCatalogo'); $g = Correr 'gate-opencode.ps1' @('-Modo', 'sesion'); $env:FALSO_V1 = $null
+  Caso 'con OpenCode 1.x el instalador no toca nada y el control lo explica' ($r.codigo -ne 0 -and -not (Test-Path -LiteralPath $v1) -and (($g.salida -join ' ') -match 'BLOQUEO.*OpenCode 1\.19\.6 no es compatible')) ($r.salida + $g.salida)
   $nuevo = Join-Path $t 'inst-nuevo'
   $r = Correr 'instalar-agentes-opencode.ps1' @('-Destino', $nuevo, '-SinCatalogo')
   $txt = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $nuevo 'opencode.json')

@@ -1,49 +1,36 @@
 # gate-opencode.ps1 - Control de requisitos del plugin (PowerShell 5.1; fichero solo ASCII).
-# Exige: (1) OpenCode instalado, (2) agentes instalados en OpenCode (existe direccion.md en <config>\agents) y (3) ALGUN modelo
-#         de la cadena de NVIDIA respondiendo (llamada minima real, 30 s como maximo por modelo). Las dos primeras son locales,
-#         se miran siempre y no pasan por la cache.
-# Cadena de modelos, en este orden; vale el PRIMERO que responda: ultra, super-vl, step-5-preview, lightning.
-# Si $Modelo es uno de la cadena, se prueba el primero. La saturacion (429, "retrying (attempt", cola/queue) pasa al
-# siguiente modelo; 401/Unauthorized (clave mala) y la conexion rechazada (sin red o proxy parado) bloquean de inmediato. Solo si NINGUNO responde hay BLOQUEO por saturacion.
+# Exige: (1) OpenCode 2 instalado, (2) agentes instalados en OpenCode (existe direccion.md en <config>\agents) y (3) ALGUN modelo
+#         principal respondiendo (llamada minima real, 30 s como maximo por modelo). Las dos primeras son locales, se
+#         miran siempre y no pasan por la cache. La tercera solo se mira al lanzar una tarea (-Modo tarea).
+# Modelos: los principales de Obtener-Modelos (comun.ps1), en orden; vale el PRIMERO que responda. Si se indica -Modelo, va antes. La saturacion (429, "retrying (attempt", cola/queue) pasa al
+# siguiente modelo; 401/Unauthorized (clave mala) y la conexion rechazada (sin red o proxy parado) descartan
+# de inmediato todos los modelos de ese proveedor. Solo si NINGUNO responde hay BLOQUEO por saturacion.
 #
-#   -Modo sesion : hook SessionStart. Si todo va bien no imprime nada; si falla imprime el JSON SessionStart con el bloqueo.
+#   -Modo sesion : hook SessionStart. Solo comprobaciones locales: no llama a ningun modelo ni retrasa el inicio de la sesion. Si todo va bien no imprime nada; si falla imprime el JSON SessionStart con el bloqueo.
+#   -Modo tarea : lo mismo y ademas la llamada real. Lo usa oc-tarea.ps1 antes de lanzar.
 #   -SimularResultado ok|fallo : SOLO PARA PRUEBAS. Salta la comprobacion real y no toca la cache.
-#   -Modelo : modelo de prueba. Si no empieza por "nvidia/" se ignora y se usa el de por defecto.
-#   La capa gratuita de NVIDIA puede encolar los modelos (fallo transitorio): el motivo lo indica y la cache de FALLO dura 2 min.
+#   -Modelo : modelo de la tarea, para probarlo el primero.
+#   Las capas gratuitas pueden encolar los modelos (fallo transitorio): el motivo lo indica y la cache de FALLO dura 2 min.
 #
 # Config de OpenCode = $env:OPENCODE_CONFIG_DIR o $HOME\.config\opencode.
-# Cache: $env:TEMP\capataz-gate.json con {ok, motivo, epoch}. OK vale 15 min; FALLO vale 2 min.
+# Cache: $env:TEMP\capataz-gate.json con {ok, motivo, epoch, modelos}. OK vale 15 min; FALLO vale 2 min.
 # No imprime ni registra claves ni lee archivos de credenciales de OpenCode.
 param(
-  [ValidateSet('sesion')][string]$Modo = 'sesion',
+  [ValidateSet('sesion', 'tarea')][string]$Modo = 'sesion',
   [ValidateSet('', 'ok', 'fallo')][string]$SimularResultado = '',
-  [string]$Modelo = 'nvidia/nvidia/nemotron-3-ultra-550b-a55b'
+  [string]$Modelo = ''
 )
 $ErrorActionPreference = 'Stop'
-$modeloPorDefecto = 'nvidia/nvidia/nemotron-3-ultra-550b-a55b'
-if (-not $Modelo -or -not $Modelo.StartsWith('nvidia/')) { $Modelo = $modeloPorDefecto }
-# Cadena de modelos de la tarea (mismo orden que oc-tarea.ps1). Si $Modelo es uno de ellos, se prueba el primero.
-$modelosCadena = @(
-  'nvidia/nvidia/nemotron-3-ultra-550b-a55b',
-  'nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b',
-  'nvidia/stepfun-ai/step-5-preview',
-  'nvidia/nvidia/nemotron-3.5-lightning-30b-a3b'
-)
-if ($modelosCadena -contains $Modelo) {
-  $orden = @($Modelo)
-  foreach ($m in $modelosCadena) { if ($m -ne $Modelo) { $orden += $m } }
-} else {
-  $orden = $modelosCadena
-}
 $tmp = [IO.Path]::GetTempPath()
 $cacheFile = Join-Path $tmp 'capataz-gate.json'
 $ttlOk = 900      # 15 min
 $ttlFallo = 120   # 2 min
 
 function Limpiar([string]$s, [int]$max = 200) {
-  # Solo ASCII imprimible, sin comillas ni barras (seguro para JSON), sin claves de NVIDIA (se ocultan).
+  # Solo ASCII imprimible, sin comillas ni barras (seguro para JSON), sin claves de proveedores (se ocultan).
   $pref = 'nv' + 'api-'
   $s = [regex]::Replace($s, [regex]::Escape($pref) + '\S*', '[oculto]', 'IgnoreCase')
+  $s = [regex]::Replace($s, '\b(sk|gsk|key|xai|pk)[-_][\w-]{8,}', '[oculto]', 'IgnoreCase')
   $s = [regex]::Replace($s, '\x1b\[[0-9;]*[A-Za-z]', '')
   $s = [regex]::Replace($s, '[^\x20-\x7E]', ' ')
   $s = $s.Replace('"', "'").Replace('\', '/')
@@ -72,13 +59,13 @@ function Probar-Modelo {
   try {
     $proc = [System.Diagnostics.Process]::Start($psi)
   } catch {
-    return @{ estado = 'noarranca'; codigo = -1; salida = ''; motivo = 'fallo de OpenCode/NVIDIA (no arranca el CLI)' }
+    return @{ estado = 'noarranca'; codigo = -1; salida = ''; motivo = 'fallo de OpenCode (no arranca el CLI)' }
   }
   try { $proc.StandardInput.Close() } catch { }
   $tOut = $proc.StandardOutput.ReadToEndAsync()
   $tErr = $proc.StandardError.ReadToEndAsync()
   $patronConexion = 'ECONNREFUSED|ConnectionRefused|Unable to connect'
-  $rConexion = @{ estado = 'conexion'; codigo = -1; salida = ''; motivo = 'conexion rechazada al llamar a NVIDIA: comprueba la red y, si usas un proxy o limitador local, que este arrancado' }
+  $rConexion = @{ estado = 'conexion'; codigo = -1; salida = ''; motivo = 'conexion rechazada al llamar al proveedor: comprueba la red y, si usas un proxy o limitador local, que este arrancado' }
   if (-not $proc.WaitForExit(30000)) {
     Detener-Arbol $proc.Id
     # OpenCode reintenta por su cuenta: lo que escribio antes de cortarlo dice si es saturacion o conexion.
@@ -92,7 +79,7 @@ function Probar-Modelo {
   try { $salida = ($tOut.Result + ' ' + $tErr.Result) } catch { }
   $codigo = $proc.ExitCode
   if ($codigo -ne 0 -and $salida -match $patronConexion) { return $rConexion }
-  if ($salida -match '\b401\b|Unauthorized') { return @{ estado = 'clave'; codigo = $codigo; salida = $salida; motivo = 'clave de NVIDIA ausente o invalida' } }
+  if ($salida -match '\b401\b|Unauthorized') { return @{ estado = 'clave'; codigo = $codigo; salida = $salida; motivo = ('clave ausente o invalida para el proveedor ' + ($mod -split '/')[0]) } }
   if ($salida -match 'queue max_wait_ms|retrying \(attempt|429|queue') {
     return @{ estado = 'saturado'; codigo = $codigo; salida = $salida; motivo = ('modelo saturado: ' + $mod) }
   }
@@ -100,24 +87,26 @@ function Probar-Modelo {
     return @{ estado = 'ok'; codigo = $codigo; salida = $salida; motivo = '' }
   }
   $extra = Limpiar $salida 200
-  return @{ estado = 'error'; codigo = $codigo; salida = $salida; motivo = ('fallo de OpenCode/NVIDIA (exit ' + $codigo + '): ' + $extra) }
+  return @{ estado = 'error'; codigo = $codigo; salida = $salida; motivo = ('fallo de OpenCode (exit ' + $codigo + '): ' + $extra) }
 }
 
 function Comprobar-Real {
   # Devuelve @{ ok = $true/$false; motivo = '...' }
   # Prueba la cadena en orden y acepta el primer modelo que responda.
-  param([string]$cli)
+  param([string]$cli, [string[]]$orden)
   $falloConcreto = ''
+  $descartados = @()
   foreach ($m in $orden) {
+    $proveedor = ($m -split '/')[0]
+    if ($descartados -contains $proveedor) { continue }
     $r = Probar-Modelo $cli $m
-    if ($r.estado -eq 'clave') { return @{ ok = $false; motivo = 'clave de NVIDIA ausente o invalida' } }
-    if ($r.estado -eq 'conexion') { return @{ ok = $false; motivo = $r.motivo } }
-    if ($r.estado -eq 'noarranca') { return @{ ok = $false; motivo = 'fallo de OpenCode/NVIDIA (no arranca el CLI)' } }
+    if ($r.estado -eq 'clave' -or $r.estado -eq 'conexion') { $descartados += $proveedor }
+    if ($r.estado -eq 'noarranca') { return @{ ok = $false; motivo = 'fallo de OpenCode (no arranca el CLI)' } }
     if ($r.estado -eq 'ok') { return @{ ok = $true; motivo = '' } }
-    if ($r.estado -eq 'error' -and -not $falloConcreto) { $falloConcreto = $r.motivo }
+    if ($r.estado -ne 'saturado' -and -not $falloConcreto) { $falloConcreto = $r.motivo }
   }
   if ($falloConcreto) { return @{ ok = $false; motivo = $falloConcreto } }
-  return @{ ok = $false; motivo = 'ningun modelo de NVIDIA responde ahora (saturados); reintenta en unos minutos' }
+  return @{ ok = $false; motivo = 'ningun modelo responde ahora (saturados); reintenta en unos minutos' }
 }
 
 function Obtener-Estado {
@@ -126,22 +115,29 @@ function Obtener-Estado {
   # Comprobaciones locales primero: son instantaneas y no gastan una llamada al modelo.
   $cli = Buscar-OpenCode
   if (-not $cli) { return @{ ok = $false; motivo = 'OpenCode no instalado' } }
+  $mv = Motivo-VersionOpenCode $cli
+  if ($mv) { return @{ ok = $false; motivo = $mv } }
   if (-not (Test-Path -LiteralPath (Join-Path (Join-Path (Config-OpenCode) 'agents') 'direccion.md'))) {
     return @{ ok = $false; motivo = 'agentes no instalados en OpenCode: ejecuta scripts/instalar-agentes-opencode.ps1 (modifica tu configuracion de OpenCode; pide permiso al usuario)' }
   }
+  try { $modelos = Obtener-Modelos } catch { return @{ ok = $false; motivo = $_.Exception.Message } }
+  if ($Modo -eq 'sesion') { return @{ ok = $true; motivo = '' } }
+  $orden = @($modelos.Principales)
+  if (Es-Modelo $Modelo) { $orden = @($Modelo) + @($orden | Where-Object { $_ -ne $Modelo }) }
+  $firma = $orden -join ' '
   $ahora = [int][double]::Parse(([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()).ToString())
   if (Test-Path -LiteralPath $cacheFile) {
     try {
       $c = Get-Content -Raw -LiteralPath $cacheFile | ConvertFrom-Json
       $ttl = $(if ($c.ok) { $ttlOk } else { $ttlFallo })
-      if (($ahora - [int]$c.epoch) -ge 0 -and ($ahora - [int]$c.epoch) -lt $ttl) {
+      if ($c.modelos -eq $firma -and ($ahora - [int]$c.epoch) -ge 0 -and ($ahora - [int]$c.epoch) -lt $ttl) {
         return @{ ok = [bool]$c.ok; motivo = [string]$c.motivo }
       }
     } catch { }
   }
-  $r = Comprobar-Real $cli
+  $r = Comprobar-Real $cli $orden
   try {
-    (@{ ok = $r.ok; motivo = $r.motivo; epoch = $ahora } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $cacheFile -Encoding ASCII
+    (@{ ok = $r.ok; motivo = $r.motivo; epoch = $ahora; modelos = $firma } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $cacheFile -Encoding ASCII
   } catch { }
   return $r
 }
@@ -162,7 +158,7 @@ try {
     exit 0
   }
   $mot = Limpiar $e.motivo 300
-  $txt = 'BLOQUEO capataz: requisitos no cumplidos (' + $mot + '). No uses la skill orquestar-con-opencode ni lances oc-tarea.ps1 hasta resolverlo. Informa al usuario de que necesita OpenCode instalado, la API de NVIDIA funcionando y los agentes instalados en OpenCode (ver README, seccion Requisitos obligatorios).'
+  $txt = 'BLOQUEO capataz: requisitos no cumplidos (' + $mot + '). No uses la skill orquestar-con-opencode ni lances oc-tarea.ps1 hasta resolverlo. Informa al usuario de que necesita OpenCode 2 instalado, un proveedor de modelos funcionando y los agentes instalados en OpenCode (ver README, seccion Requisitos obligatorios).'
   Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $txt + '"}}')
   exit 0
 } catch {
