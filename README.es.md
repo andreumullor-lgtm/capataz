@@ -32,7 +32,7 @@ claude plugin install capataz@capataz
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 [-Destino <dir>] [-SinCatalogo] [-ConReserva] [-ConExtras] [-Limpiar] [-Simular]
 ```
 
-**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; si `opencode.json` no existe se copia la plantilla; si existe, se respalda y solo se fusiona su bloque `agents` (modelo y permisos de los agentes instalados), sin tocar el resto. `-SinCatalogo` instala solo el núcleo (29), `-ConReserva` añade los 115 agentes de departamentos y ramas de reserva (`opencode/agents/reserva.txt`), `-ConExtras` añade el pack `extras`, `-Limpiar` retira con respaldo los agentes del plugin instalados que no se hayan seleccionado y `-Simular` no escribe nada. El instalador guarda la versión del plugin junto a los agentes y el control de arranque avisa si no coincide.
+**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; si `opencode.json` no existe se copia la plantilla; si existe, se respalda y solo se fusiona su bloque `agents` (modelo y permisos de los agentes instalados), sin tocar el resto. `-SinCatalogo` instala solo el núcleo (29), `-ConReserva` añade los 115 agentes de departamentos y ramas de reserva (`opencode/agents/reserva.txt`), `-ConExtras` añade el pack `extras`, `-Limpiar` retira con respaldo los agentes del plugin instalados que no se hayan seleccionado y `-Simular` no escribe nada. El instalador guarda la versión del plugin junto a los agentes y el control de arranque avisa si los agentes han cambiado desde entonces.
 
 **Pack `extras`** (no se instala por defecto): agentes muy específicos de España y de unas webs concretas (`comite-web-*`, `proteccion-datos-es`, `cumplimiento-financiero-es`, `normativa-electrica-rebt`, `copywriter-es-es`, `motion-engineer`). Si no están, `direccion` usa sustitutos genéricos del catálogo.
 
@@ -95,6 +95,7 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
   - Con OpenCode 1.x, el instalador dejaba OpenCode sin arrancar. Ahora se detecta y no se cambia nada.
   - El corte de reintentos no saltaba si el proveedor respondía «Too Many Requests» sin el número 429.
   - Registros, cola y bucles se guardan fuera de la carpeta del plugin: antes se perdían al actualizar. **Los de versiones anteriores no se mueven solos.**
+  - El aviso para reinstalar los agentes solo sale si han cambiado, no con cada versión del plugin.
   - `-TiempoAceptacion` (1800 s por defecto) corta una aceptación colgada.
   - `tools/prueba-opencode-real.ps1`: prueba completa con el OpenCode instalado y un proveedor falso.
 - **0.8.0**: corrección de fallos, con pruebas automáticas (`tools/prueba-scripts.ps1`).

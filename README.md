@@ -58,7 +58,7 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
 
    Options: `-Destino <dir>` (OpenCode config folder; default `OPENCODE_CONFIG_DIR` or `~/.config/opencode`), `-SinCatalogo` (core agents only), `-ConReserva` (also install the 115 reserve-department agents), `-ConExtras` (also install the optional `extras` pack), `-Limpiar` (remove, with backup, this plugin's agents that are installed but not selected), `-Simular` (dry run).
 
-   The installer stores the plugin version next to the agents. When you update the plugin, the start-up check reminds you to reinstall them.
+   The installer stores the plugin version next to the agents. When an update changes the agents, the start-up check reminds you to reinstall them.
 
 3. Start a Claude Code session and ask for a task. Claude uses the `orquestar-con-opencode` skill.
 

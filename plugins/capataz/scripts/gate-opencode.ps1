@@ -145,13 +145,16 @@ function Obtener-Estado {
 try {
   $e = Obtener-Estado
   if ($e.ok) {
-    # Aviso (no bloquea) si los agentes instalados en OpenCode son de otra version del plugin.
+    # Aviso (no bloquea) si los agentes instalados en OpenCode son anteriores al ultimo cambio de los agentes.
     try {
-      $vPlugin = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
+      # agents/version.json dice en que version del plugin cambiaron por ultima vez: las demas actualizaciones no piden reinstalar.
+      $vAgentes = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'opencode') 'agents') 'version.json') | ConvertFrom-Json).version
       $fV = Join-Path (Join-Path (Config-OpenCode) 'agents') '.capataz-version'
       $vInst = if (Test-Path -LiteralPath $fV) { (Get-Content -Raw -LiteralPath $fV).Trim() } else { 'desconocida' }
-      if (-not $SimularResultado -and $vPlugin -and $vInst -ne $vPlugin) {
-        $av = 'AVISO capataz: los agentes instalados en OpenCode son de la version ' + (Limpiar $vInst 40) + ' y el plugin es la ' + (Limpiar $vPlugin 40) + '. Propon al usuario reinstalarlos con scripts/instalar-agentes-opencode.ps1 (modifica su configuracion de OpenCode; pide permiso). Se puede seguir trabajando.'
+      $antiguos = $true
+      try { $antiguos = [version]$vInst -lt [version]$vAgentes } catch { }
+      if (-not $SimularResultado -and $vAgentes -and $antiguos) {
+        $av = 'AVISO capataz: los agentes instalados en OpenCode son de la version ' + (Limpiar $vInst 40) + ' y cambiaron en la ' + (Limpiar $vAgentes 40) + '. Propon al usuario reinstalarlos con scripts/instalar-agentes-opencode.ps1 (modifica su configuracion de OpenCode; pide permiso). Se puede seguir trabajando.'
         Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $av + '"}}')
       }
     } catch { }

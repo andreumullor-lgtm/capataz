@@ -206,6 +206,10 @@ try {
   foreach ($f in @($cache, $llamadas)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
   $r = Correr 'gate-opencode.ps1' @('-Modo', 'sesion')
   Caso 'al iniciar sesion no llama a ningun modelo' ($r.salida.Count -eq 0 -and -not (Test-Path -LiteralPath $llamadas)) $r.salida
+  $marca = Join-Path $agentes '.capataz-version'
+  $vAg = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path (Join-Path (Join-Path $t 'plugin') 'opencode') 'agents') 'version.json') | ConvertFrom-Json).version
+  Escribir $marca $vAg; $r = Correr 'gate-opencode.ps1' @(); Escribir $marca '0.1.0'; $r2 = Correr 'gate-opencode.ps1' @(); Escribir $marca $version
+  Caso 'solo pide reinstalar los agentes si han cambiado' ($r.salida.Count -eq 0 -and (($r2.salida -join ' ') -match 'AVISO capataz')) ($r.salida + $r2.salida)
   Rename-Item -LiteralPath $agentes 'agents-fuera'
   $r = Correr 'gate-opencode.ps1' @('-Modo', 'tarea')
   Rename-Item -LiteralPath (Join-Path $dirs.cfg 'agents-fuera') 'agents'

@@ -20,6 +20,8 @@ mode: subagent          # only `direccion` is primary
 ---
 ```
 
+If you change an agent or its permissions, update `plugins/capataz/opencode/agents/version.json`. The repository check prints the new hash.
+
 ## Before opening a pull request
 
 Run the repository checks. They must end with `ACEPTACION=OK` and `PRUEBA-SCRIPTS=OK`:
