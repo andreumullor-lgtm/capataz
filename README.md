@@ -67,6 +67,7 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
 | `opencode/agents/nucleo` | 29 core agents: `direccion`, 25 department heads, general committees. |
 | `opencode/agents/catalogo` | 283 specialist agents (115 of them in reserve departments, listed in `reserva.txt`), mostly from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
 | `opencode/agents/extras` | 10 optional agents tied to Spain and to specific websites (GDPR/LSSI, Spanish electrical code, Spanish copywriting, site committees). Not installed by default. |
+| `skills/` | `orquestar-con-opencode` (delegate tasks to OpenCode) and `generar-shorts` (method for producing vertical short videos with local voice, Remotion and automatic QA; the video scripts and models are not included). |
 | `scripts/` | `oc-tarea.ps1` (launcher), `gate-opencode.ps1` (start-up check), `instalar-agentes-opencode.ps1`, `ver-tareas.ps1` (live log viewer), `oc-bucle.ps1` (long security-review loop). |
 | `templates/` | Prompt and acceptance-script templates. |
 
