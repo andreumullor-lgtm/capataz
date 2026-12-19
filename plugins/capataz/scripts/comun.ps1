@@ -52,10 +52,10 @@ function Obtener-ConfigOpenCode {
 
 function Obtener-DirDatos {
   # Carpeta de datos del usuario para registros: %LOCALAPPDATA% en Windows, XDG_STATE_HOME o ~/.local/state fuera.
-  if ($script:EsWindows -and $env:LOCALAPPDATA) { return (Join-Path $env:LOCALAPPDATA 'empresa-orquestador') }
-  if ($env:XDG_STATE_HOME) { return (Join-Path $env:XDG_STATE_HOME 'empresa-orquestador') }
-  if ($HOME) { return (Join-Path (Join-Path (Join-Path $HOME '.local') 'state') 'empresa-orquestador') }
-  return (Join-Path ([IO.Path]::GetTempPath()) 'empresa-orquestador')
+  if ($script:EsWindows -and $env:LOCALAPPDATA) { return (Join-Path $env:LOCALAPPDATA 'capataz') }
+  if ($env:XDG_STATE_HOME) { return (Join-Path $env:XDG_STATE_HOME 'capataz') }
+  if ($HOME) { return (Join-Path (Join-Path (Join-Path $HOME '.local') 'state') 'capataz') }
+  return (Join-Path ([IO.Path]::GetTempPath()) 'capataz')
 }
 
 function Detener-Arbol([int]$IdProceso) {

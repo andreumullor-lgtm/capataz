@@ -1,7 +1,7 @@
 {
-  "name": "empresa-orquestador",
-  "displayName": "Empresa orquestador (Claude + OpenCode)",
-  "version": "0.6.0",
+  "name": "capataz",
+  "displayName": "Capataz (Claude + OpenCode)",
+  "version": "0.7.0",
   "description": "Claude writes the prompt and an acceptance script, OpenCode with NVIDIA models does the work through department agents (direccion), and Claude verifies outside OpenCode. Requires OpenCode and a working NVIDIA API key. Windows (PowerShell 5.1+) or macOS/Linux (PowerShell 7).",
   "author": {
     "name": "andreumullor-lgtm"
@@ -22,5 +22,5 @@
       "integrate.api.nvidia.com"
     ]
   },
-  "repository": "https://github.com/andreumullor-lgtm/empresa-orquestador"
+  "repository": "https://github.com/andreumullor-lgtm/capataz"
 }

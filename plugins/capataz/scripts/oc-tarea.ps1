@@ -32,7 +32,7 @@
 # -Aceptacion: script .ps1 que se ejecuta FUERA de OpenCode tras la tarea con -Proyecto <Proyecto>. Solo ACEPTACION=OK
 #   cuenta como COMPLETO. Si la aceptacion falla, exit 1 aunque opencode devuelva 0.
 # -Registros: carpeta del registro (.log). Por defecto <carpeta del script>\registros; si no es escribible,
-#   $env:LOCALAPPDATA\empresa-orquestador\registros.
+#   $env:LOCALAPPDATA\capataz\registros.
 param(
   [Parameter(Mandatory)] [string]$Proyecto,
   [Parameter(Mandatory)] [string]$Prompt,

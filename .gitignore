@@ -16,4 +16,4 @@ cola/
 bucles/
 
 # Los agentes son definiciones, no secretos
-!plugins/empresa-orquestador/opencode/agents/**/*.md
+!plugins/capataz/opencode/agents/**/*.md

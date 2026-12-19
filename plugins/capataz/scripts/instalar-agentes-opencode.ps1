@@ -13,7 +13,7 @@
 # <Destino>/_respaldo-borrados/<fecha_hora>/agents/ (una carpeta por ejecucion, nunca se pisa una copia anterior).
 # opencode.json: si no existe, se copia la plantilla. Si existe, se respalda y se fusiona SOLO el bloque "agents"
 # (modelo y permisos de los agentes instalados); el resto de tu configuracion no se toca.
-# Escribe <Destino>/agents/.empresa-orquestador-version con la version del plugin (la usa el control de arranque).
+# Escribe <Destino>/agents/.capataz-version con la version del plugin (la usa el control de arranque).
 # No imprime claves ni lee variables de entorno de credenciales. Fichero solo ASCII.
 param(
   [string]$Destino = "",
@@ -154,6 +154,6 @@ if (Test-Path -LiteralPath $cfgDestino) {
 
 # Marca de version
 if (-not $Simular) {
-  [IO.File]::WriteAllText((Join-Path $dirAgentes ".empresa-orquestador-version"), $version, (New-Object System.Text.UTF8Encoding($false)))
+  [IO.File]::WriteAllText((Join-Path $dirAgentes ".capataz-version"), $version, (New-Object System.Text.UTF8Encoding($false)))
 }
 Write-Host "Version de agentes: $version. Hecho. Arranca con: opencode --agent direccion"

@@ -5,7 +5,7 @@ Thanks for helping. Issues and pull requests are welcome in English or Spanish.
 ## Good first contributions
 
 - **Test on macOS or Linux** (PowerShell 7) and report what breaks.
-- **Translate core agents** in `plugins/empresa-orquestador/opencode/agents/nucleo` to English.
+- **Translate core agents** in `plugins/capataz/opencode/agents/nucleo` to English.
 - **New agents** for the catalogue, or improvements to existing ones.
 - **Other model providers** besides NVIDIA.
 
