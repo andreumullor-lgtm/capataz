@@ -31,6 +31,11 @@ $dirOc = Join-Path $raiz "opencode"
 $dirAg = Join-Path $dirOc "agents"
 $version = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path $raiz ".claude-plugin") "plugin.json") | ConvertFrom-Json).version
 
+# OpenCode 1.x deja de arrancar con los permisos de estos agentes: se comprueba antes de escribir nada.
+$cli = Buscar-OpenCodeCli
+$mv = $(if ($cli) { Motivo-VersionOpenCode $cli } else { '' })
+if ($mv) { Write-Host "ERROR: $mv. No se ha cambiado nada."; exit 1 }
+
 # La configuracion se lee antes de escribir nada. Siempre como UTF-8: PowerShell 5.1 la leeria en ANSI y estropearia los acentos.
 $cfgDestino = Join-Path $Destino "opencode.json"
 $cfg = $null

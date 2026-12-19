@@ -55,6 +55,18 @@ if (-not (Test-Path $fRes)) { Falla "falta reserva.txt" } else {
   foreach ($l in Get-Content $fRes) { $l = $l.Trim(); if (-not $l -or $l.StartsWith('#')) { continue }; $nRes++; if ($cat -notcontains $l) { Falla "reserva.txt cita '$l', que no esta en el catalogo" } }
   Write-Host "INFO  reserva: $nRes agentes"
 }
+# version.json: en que version del plugin cambiaron los agentes por ultima vez (la usa el control de arranque para pedir reinstalarlos)
+$textoAgentes = New-Object System.Text.StringBuilder
+$dirAg = Join-Path $Raiz "$pl\opencode\agents"
+$deAgentes = @(foreach ($d in @('nucleo', 'catalogo', 'extras')) { Get-ChildItem (Join-Path $dirAg $d) -Filter *.md -File | ForEach-Object { "$d/$($_.Name)" } }) + 'reserva.txt'
+[Array]::Sort($deAgentes, [StringComparer]::Ordinal)
+foreach ($a in $deAgentes) { [void]$textoAgentes.Append($a + "`n" + [IO.File]::ReadAllText((Join-Path $dirAg $a)).Replace("`r`n", "`n") + "`n") }
+$ocTexto = [IO.File]::ReadAllText((Join-Path $Raiz "$pl\opencode\opencode.json")).Replace("`r`n", "`n")
+[void]$textoAgentes.Append($ocTexto.Substring($ocTexto.IndexOf("`n  `"agents`": {")).Trim())
+$huella = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($textoAgentes.ToString()))) -replace '-', '').ToLower()
+$va = Get-Content -Raw -Encoding UTF8 (Join-Path $dirAg 'version.json') | ConvertFrom-Json
+if ($va.sha256 -ne $huella) { Falla "los agentes o sus permisos han cambiado: pon en opencode\agents\version.json la version que se va a publicar y sha256 $huella" }
+
 # opencode.json: cada agente del plugin tiene entrada salvo los que usan el modelo de la tarea; las hojas no lanzan subagentes
 $ocj = Get-Content -Raw -Encoding UTF8 (Join-Path $Raiz "$pl\opencode\opencode.json") | ConvertFrom-Json
 $conModeloTarea = @('direccion', 'jefe-d01-direccion', 'jefe-d05-ingenieria', 'jefe-d15-diseno')

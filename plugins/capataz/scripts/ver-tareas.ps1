@@ -11,7 +11,7 @@ param(
 . (Join-Path $PSScriptRoot 'comun.ps1')
 
 if (-not $Log -and -not $Registros) {
-  $cands = @((Join-Path $PSScriptRoot 'registros'), (Join-Path (Obtener-DirDatos) 'registros'))
+  $cands = @((Join-Path (Obtener-DirDatos) 'registros'), (Join-Path $PSScriptRoot 'registros'))   # el segundo, de antes de 0.9.0
   $Registros = $cands | Where-Object { Test-Path $_ } |
     Sort-Object { (Get-ChildItem $_ -Filter *.log -ErrorAction SilentlyContinue | Measure-Object LastWriteTime -Maximum).Maximum } -Descending |
     Select-Object -First 1

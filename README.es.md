@@ -14,8 +14,8 @@ Los 322 agentes (29 de núcleo + 283 de catálogo + 10 del pack opcional `extras
 
 Sin esto el plugin no funciona: el control de arranque bloquea la skill y `oc-tarea.ps1` se niega a lanzar.
 
-- **OpenCode instalado.**
-- **API de NVIDIA funcionando con tu clave** (por ejemplo la variable `NVIDIA_API_KEY` o el método de credenciales de OpenCode). No se incluye ninguna clave.
+- **OpenCode 2 instalado** (`npm i -g @opencode/cli@latest`). OpenCode 1.x, el paquete `opencode-ai`, no sirve: no entiende los permisos de estos agentes y dejaría de arrancar. El instalador lo comprueba antes de tocar nada.
+- **Un proveedor de modelos funcionando en OpenCode.** Por defecto, la API de NVIDIA con tu clave (por ejemplo la variable `NVIDIA_API_KEY` o el método de credenciales de OpenCode). No se incluye ninguna clave. Para usar otros, ver "Otros modelos".
 - **Agentes instalados en OpenCode** con `scripts/instalar-agentes-opencode.ps1` (ver abajo).
 - Windows con PowerShell 5.1 o superior, o macOS/Linux con PowerShell 7 (`pwsh`). En macOS y Linux cambia `powershell` por `pwsh` en los comandos.
 
@@ -32,13 +32,13 @@ claude plugin install capataz@capataz
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-opencode.ps1 [-Destino <dir>] [-SinCatalogo] [-ConReserva] [-ConExtras] [-Limpiar] [-Simular]
 ```
 
-**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; si `opencode.json` no existe se copia la plantilla; si existe, se respalda y solo se fusiona su bloque `agents` (modelo y permisos de los agentes instalados), sin tocar el resto. `-SinCatalogo` instala solo el núcleo (29), `-ConReserva` añade los 115 agentes de departamentos y ramas de reserva (`opencode/agents/reserva.txt`), `-ConExtras` añade el pack `extras`, `-Limpiar` retira con respaldo los agentes del plugin instalados que no se hayan seleccionado y `-Simular` no escribe nada. El instalador guarda la versión del plugin junto a los agentes y el control de arranque avisa si no coincide.
+**Este script MODIFICA la configuración de OpenCode** (copia los agentes a `<config>\agents\`; la config por defecto es `OPENCODE_CONFIG_DIR` o `~/.config/opencode`). Claude debe pedirte permiso antes de ejecutarlo. Si un agente ya existe con contenido distinto, lo respalda antes en `<config>\_respaldo-borrados\<fecha>\agents\`; si `opencode.json` no existe se copia la plantilla; si existe, se respalda y solo se fusiona su bloque `agents` (modelo y permisos de los agentes instalados), sin tocar el resto. `-SinCatalogo` instala solo el núcleo (29), `-ConReserva` añade los 115 agentes de departamentos y ramas de reserva (`opencode/agents/reserva.txt`), `-ConExtras` añade el pack `extras`, `-Limpiar` retira con respaldo los agentes del plugin instalados que no se hayan seleccionado y `-Simular` no escribe nada. El instalador guarda la versión del plugin junto a los agentes y el control de arranque avisa si los agentes han cambiado desde entonces.
 
 **Pack `extras`** (no se instala por defecto): agentes muy específicos de España y de unas webs concretas (`comite-web-*`, `proteccion-datos-es`, `cumplimiento-financiero-es`, `normativa-electrica-rebt`, `copywriter-es-es`, `motion-engineer`). Si no están, `direccion` usa sustitutos genéricos del catálogo.
 
 ## El flujo
 
-1. Instalas el plugin (requiere OpenCode y NVIDIA operativos).
+1. Instalas el plugin (requiere OpenCode 2 y un proveedor operativos).
 2. Mandas tareas a Claude.
 3. Claude redacta el prompt (`templates/prompt-tarea.md`) y el script de aceptación (`templates/aceptacion-ejemplo.ps1`) y los lanza con `scripts/oc-tarea.ps1` (modelo ultra por defecto; `-TiempoMax <s>`, por defecto 1800 en total, mata el proceso hijo y su árbol y sale con 124; `-TiempoSinSalida <s>`, por defecto 180, mata el hijo si pasa ese tiempo sin ninguna salida; `-Reintentos <n>`, por defecto 3 intentos con el mismo modelo, esperando 20 s y 60 s, solo si no hubo salida del agente; ante un error recuperable (429, 401, 5xx, timeout) pasa al siguiente modelo de la cadena; `-MaxReintentos429 <n>`, por defecto 3 (o la variable `OC_MAX_REINTENTOS_429`; 0 lo desactiva), corta los reintentos internos de OpenCode por 429 y pasa al siguiente modelo; `-Ligera` usa el modelo ligero y solo debe usarse si el usuario lo pide expresamente). La salida del agente se escribe en el registro en directo.
 4. `direccion` reparte entre departamentos según el contexto.
@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-ope
 
 Reparto: tarea **simple** = un proyecto y menos de 3 archivos (un único ejecutor más script); **compuesta** = 2 o más proyectos o 3 o más archivos (Dirección reparte con subagentes: jefe del departamento, ramas, y valida un departamento distinto). Los `comite-*` son de **consulta**: debaten y votan, no ejecutan. Los `council-*` no están incluidos (ver `EXCLUIDOS.md`).
 
-El registro de cada tarea va a `scripts/registros/` o, si no es escribible (la caché del plugin puede ser de solo lectura), a `%LOCALAPPDATA%\capataz\registros` (en macOS/Linux, `~/.local/state/capataz/registros`); también se puede fijar con `-Registros <ruta>`.
+El registro de cada tarea va a `%LOCALAPPDATA%\capataz\registros` (en macOS/Linux, `~/.local/state/capataz/registros`), fuera de la carpeta del plugin, que cambia con cada actualización. La variable `CAPATAZ_DATOS` cambia la carpeta de datos (registros, cola y bucles) y `-Registros <ruta>`, solo la de registros.
 
 ## Ver el progreso en directo
 
@@ -63,16 +63,41 @@ Reparto por agente (según posición en la cadena):
 - `OC_M_MEDIO` = modelo en índice max(2, índice_actual) → step-5 por defecto
 - `OC_M_PRUEBAS` = modelo en índice max(1, índice_actual) → super-vl por defecto
 
-El script detecta errores recuperables (429, 401, 500-504 con contexto; rate limit, quota, timeout, overloaded, ECONNRESET) en las **últimas 40 líneas** del registro para evitar falsos positivos.
+El script detecta errores recuperables (429, 401, 500-504 con contexto; rate limit, quota, timeout, overloaded, usage limit, ECONNRESET, ECONNREFUSED) en las **últimas 40 líneas** del registro para evitar falsos positivos.
 
 Simulaciones para pruebas: `OC_TAREA_SIMULAR_FALLO` (lista de modelos a simular fallo HTTP 429) y `OC_TAREA_SIMULAR_REINTENTOS`.
 
-`-Modelo auto` usa el primer modelo NVIDIA con hueco libre en la cola (ultra, super-vl, step-5, lightning).
+`-Modelo auto` usa el primer modelo principal con hueco libre en la cola (los principales son los de la cadena, menos los gratuitos `opencode/*`).
+
+Si el modelo que falla ya había trabajado, el siguiente continúa la misma sesión de OpenCode, con todo el historial, y no empieza de cero.
+
+### Otros modelos
+
+Para usar otros proveedores, crea `capataz.json` en la carpeta de configuración de OpenCode (`~/.config/opencode`):
+
+```json
+{
+  "modelos": ["anthropic/claude-sonnet-5-5", "openrouter/some/model"],
+  "ligero": "anthropic/claude-haiku-5-5"
+}
+```
+
+`modelos` es la cadena, en orden: el primero trabaja y los demás lo relevan si falla. Usa los nombres que muestra `opencode models`. `ligero` es opcional y solo se usa con `-Ligera`. **Los proveedores de pago te cobrarán cada tarea.**
 
 Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus ramas, `OC_M_PRUEBAS`; el resto de subagentes, `OC_M_MEDIO` (en `opencode.json`, `"model": "{env:OC_M_MEDIO}"`).
 
 ## Cambios
 
+- **0.9.0**:
+  - Cualquier proveedor: la cadena de modelos se puede cambiar con `capataz.json`.
+  - Al cambiar de modelo, el nuevo continúa la misma sesión de OpenCode en lugar de repetir la tarea.
+  - Iniciar una sesión de Claude Code ya no llama a ningún modelo (podía retrasarla hasta 2 minutos). Esa comprobación se hace al lanzar una tarea.
+  - Con OpenCode 1.x, el instalador dejaba OpenCode sin arrancar. Ahora se detecta y no se cambia nada.
+  - El corte de reintentos no saltaba si el proveedor respondía «Too Many Requests» sin el número 429.
+  - Registros, cola y bucles se guardan fuera de la carpeta del plugin: antes se perdían al actualizar. **Los de versiones anteriores no se mueven solos.**
+  - El aviso para reinstalar los agentes solo sale si han cambiado, no con cada versión del plugin.
+  - `-TiempoAceptacion` (1800 s por defecto) corta una aceptación colgada.
+  - `tools/prueba-opencode-real.ps1`: prueba completa con el OpenCode instalado y un proveedor falso.
 - **0.8.0**: corrección de fallos, con pruebas automáticas (`tools/prueba-scripts.ps1`).
   - Respaldos: cada tarea tiene su carpeta (`_respaldo-borrados\<fecha_hora>\`); antes, la segunda tarea del día pisaba la copia buena de la primera. Se puede respaldar el proyecto entero con `.` y se rechazan las carpetas que contienen el proyecto, cuya copia no acababa nunca.
   - Con OpenCode instalado por npm, el agente solo recibía la primera línea del prompt.
@@ -97,10 +122,10 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 - Control **blando**: un plugin no puede impedir su instalación y se pueden desactivar los hooks; el lanzador `oc-tarea.ps1` sí se niega a funcionar sin los requisitos.
 - Con modelos reales solo se ha usado en Windows. En macOS y Linux (PowerShell 7) los scripts pasan las pruebas automáticas, que usan un OpenCode falso.
 - El reparto Dirección -> departamentos se ha probado con una tarea compuesta pequeña (dos proyectos; el registro mostró llamadas a jefe-d05, jefe-d11 y jefe-d08), no con tareas grandes.
-- Al matar el proceso hijo por silencio, la sesión ya enviada a OpenCode puede seguir ejecutándose en segundo plano (se observó que un hijo matado a 1 s terminó igualmente su trabajo). Un reintento puede por tanto duplicar acciones: redacta tareas idempotentes.
-- El control de arranque prueba los modelos NVIDIA en orden (ultra, super-vl, step-5, lightning; 30 s como máximo cada uno) y basta con que responda uno. Una clave inválida (401) sigue bloqueando. No se puede garantizar la disponibilidad de la capa gratuita de NVIDIA; al llegar a los modelos `opencode/*` el registro avisa con `AVISO TITULAR`.
-- El corte de reintentos 429 y el reparto por agente se han probado con simulaciones, todavía no con un 429 real de NVIDIA en una tarea grande.
-- Solo se comprueba que un modelo `nvidia/*` responde, no que sea gratuito (depende de tu cuenta).
+- Si se mata una tarea por silencio mientras ejecuta un comando, ese comando puede terminar en segundo plano (se observó con una versión anterior de OpenCode). Redacta tareas idempotentes.
+- Al lanzar una tarea se prueban los modelos principales en orden (30 s como máximo cada uno) y basta con que responda uno. Una clave inválida (401) sigue bloqueando. No se puede garantizar la disponibilidad de la capa gratuita de NVIDIA; al llegar a los modelos `opencode/*` el registro avisa con `AVISO TITULAR`.
+- El corte de reintentos, el relevo entre modelos y el reparto por agente se han probado con OpenCode 2.5 y un proveedor falso, todavía no con un 429 real en una tarea grande.
+- Solo se comprueba que un modelo responde, no que sea gratuito (depende de tu cuenta).
 - El coste de contexto de los 322 agentes ya no aplica en Claude, porque no se cargan allí.
 
 ## Licencia (resumen)
@@ -111,7 +136,7 @@ MIT. El catálogo deriva en gran parte de [msitarzewski/agency-agents](https://g
 - `.claude-plugin/marketplace.json`: marketplace `capataz` con un único plugin.
 - `plugins/capataz/`: el plugin (skill, hook de control, scripts, plantillas y agentes de OpenCode). Nada referencia rutas fuera de esta carpeta.
 - `docs/estructura.md`: mapa Dirección > jefes > ramas > agentes.
-- `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `prueba-scripts.ps1` (scripts con un OpenCode falso, sin gastar modelos; necesita Node.js), `convertir-agentes.mjs`.
+- `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `prueba-scripts.ps1` (scripts con un OpenCode falso, sin gastar modelos; necesita Node.js), `prueba-opencode-real.ps1` (OpenCode instalado con un proveedor falso), `convertir-agentes.mjs`.
 
 ## Mantenimiento
 

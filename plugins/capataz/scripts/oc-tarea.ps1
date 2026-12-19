@@ -1,28 +1,31 @@
 # oc-tarea.ps1 - Lanza una tarea en OpenCode sin interfaz y guarda el registro (PowerShell 5.1; fichero solo ASCII).
 # Uso:
-#   .\oc-tarea.ps1 -Proyecto <carpeta> -Prompt <prompt.md> [-Titulo x] [-Agente direccion] [-Modelo nvidia/...|auto] [-Ligera]
-#                  [-Respaldar ruta1,ruta2] [-Aceptacion <script.ps1>] [-TiempoMax 1800]
+#   .\oc-tarea.ps1 -Proyecto <carpeta> -Prompt <prompt.md> [-Titulo x] [-Agente direccion] [-Modelo proveedor/modelo|auto] [-Ligera]
+#                  [-Respaldar ruta1,ruta2] [-Aceptacion <script.ps1>] [-TiempoAceptacion 1800] [-TiempoMax 1800]
 #                  [-TiempoSinSalida 180] [-Reintentos 3] [-MaxReintentos429 3] [-Registros <carpeta>]
-# Requisitos: OpenCode instalado, API de NVIDIA operativa y agentes instalados en OpenCode. Antes de nada se ejecuta
-#   gate-opencode.ps1 -Modo sesion; si bloquea, este script se niega a lanzar (exit 1).
-# -Modelo: por defecto nvidia/nvidia/nemotron-3-ultra-550b-a55b. Solo se admiten modelos que empiecen por "nvidia/" o el valor "auto".
-# -Ligera: usa nvidia/nvidia/nemotron-3.5-lightning-30b-a3b. Solo si el usuario lo pide expresamente; por defecto se usa el ultra.
-# -Modelo auto: se queda con el primer modelo de NVIDIA que tenga hueco libre en la cola (ultra, super-vl, step-5, lightning).
+# Requisitos: OpenCode instalado, un proveedor de modelos operativo y agentes instalados en OpenCode. Antes de nada se ejecuta
+#   gate-opencode.ps1 -Modo tarea; si bloquea, este script se niega a lanzar (exit 1).
+# Modelos: la cadena por defecto es de NVIDIA. Para usar otros proveedores, <config de OpenCode>/capataz.json (ver Obtener-Modelos
+#   en comun.ps1): { "modelos": ["proveedor/modelo", ...], "ligero": "proveedor/modelo" }.
+# -Modelo: por defecto el primero de la cadena. "auto" usa el primero de los principales que tenga hueco libre en la cola.
+# -Ligera: usa el modelo ligero. Solo si el usuario lo pide expresamente.
 # -TiempoMax: segundos maximos TOTALES, reintentos, esperas y cambios de modelo incluidos (por defecto 1800). Si se supera, se mata SOLO el
 #   proceso hijo lanzado por este script y todo su arbol (taskkill /T /F en Windows; Kill de arbol en macOS/Linux), se escribe "[oc-tarea] TIEMPO AGOTADO" en el registro y se sale
 #   con exit 124.
 # -TiempoSinSalida: segundos (por defecto 180) sin NINGUNA salida nueva del hijo (stdout/stderr). Si se supera se mata SOLO ese
-#   hijo y su arbol y el intento cuenta como "sin respuesta del proveedor" (cola del enrutador de NVIDIA).
+#   hijo y su arbol y el intento cuenta como "sin respuesta del proveedor" (cola del proveedor).
 # -Reintentos: intentos en TOTAL con el MISMO modelo (por defecto 3), con espera de 20 s tras el 1.o y 60 s tras los siguientes. Se reintenta
 #   con el mismo modelo solo si el intento acabo por silencio o con 'queue max_wait_ms' / 'retrying (attempt' Y no produjo salida real
 #   del agente (si hubo acciones ya ejecutadas, no se repite). Nunca se reintenta tras 401, errores de modelo, fallo de
 #   aceptacion ni exit != 0 con salida real. Agotados: exit 125 (NO COMPLETO).
-# -MaxReintentos429: reintentos internos de 429 que hace OpenCode antes de cortar (por defecto 3; env OC_MAX_REINTENTOS_429; 0 = desactivado).
-#   OpenCode NO sale ante un 429: reintenta el solo y escribe lineas "! retrying (attempt N): Provider request failed with HTTP 429" con
-#   prefijo ANSI. Al alcanzar el limite se mata SOLO el arbol del hijo lanzado por este script y se pasa al siguiente modelo de la cadena.
-# -Cadena de fallback (orden fijo): ultra > super-vl > step-5 > lightning > deepseek-free > super-vl-free > big-pickle. Si el intento acaba
+# -MaxReintentos429: reintentos internos (429, 5xx, red) que hace OpenCode antes de cortar (por defecto 3; env OC_MAX_REINTENTOS_429; 0 = desactivado).
+#   OpenCode NO sale ante un 429: reintenta el solo y escribe lineas "! retrying (attempt N): <motivo>" con prefijo ANSI. El motivo lo
+#   pone el proveedor ("Provider request failed with HTTP 429", "Too Many Requests"...), asi que no se mira. Al alcanzar el limite se mata SOLO el arbol del hijo lanzado por este script y se pasa al siguiente modelo de la cadena.
+# -Cadena de fallback (en el orden de la cadena de modelos). Si el intento acaba
 #   con exit != 0 y un error recuperable (429, 401, 5xx, timeout, rate limit...) en las ULTIMAS 40 lineas, se baja un modelo de la cadena.
-#   Al llegar a un modelo "opencode/*" se avisa en el registro de que NVIDIA ha caido. Con fallo no recuperable no se cambia de modelo.
+#   Al llegar a un modelo "opencode/*" se avisa en el registro de que los principales han caido. Con fallo no recuperable no se cambia de modelo.
+# -Continuacion: si el modelo que falla ya habia trabajado, el siguiente continua LA MISMA sesion de OpenCode (--session), con todo el
+#   historial, y no repite lo hecho. Si OpenCode no lo admite, se le avisa de que revise lo ya hecho antes de seguir.
 # -Reparto por agente: en cada intento se fijan OC_M_MEDIO y OC_M_PRUEBAS segun la posicion del modelo en la cadena (los subagentes leen
 #   "model": "{env:OC_M_MEDIO}" / "{env:OC_M_PRUEBAS}" de opencode.json); queda una linea "[oc-tarea] reparto:" en el registro.
 # -Simulaciones sin gastar modelos: OC_TAREA_SIMULAR_FALLO=<modelo[,modelo...]> falla esa tarea con un 429 simulado;
@@ -32,17 +35,19 @@
 #   anterior. Con "." se copia el proyecto entero menos _respaldo-borrados y node_modules. Si una copia falla, se aborta.
 # -Aceptacion: script .ps1 que se ejecuta FUERA de OpenCode tras la tarea con -Proyecto <Proyecto>. Solo ACEPTACION=OK
 #   cuenta como COMPLETO. Si la aceptacion falla, exit 1 aunque opencode devuelva 0.
-# -Registros: carpeta del registro (.log). Por defecto <carpeta del script>\registros; si no es escribible,
-#   $env:LOCALAPPDATA\capataz\registros.
+# -TiempoAceptacion: segundos maximos de la aceptacion (por defecto 1800; 0 = sin limite). Si se superan, cuenta como FALLIDA.
+# -Registros: carpeta del registro (.log). Por defecto <datos>\registros, con <datos> = CAPATAZ_DATOS o %LOCALAPPDATA%\capataz
+#   (fuera de Windows, ~/.local/state/capataz).
 param(
   [Parameter(Mandatory)] [string]$Proyecto,
   [Parameter(Mandatory)] [string]$Prompt,
   [string]$Agente = "direccion",
-  [string]$Modelo = "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  [string]$Modelo = "",
   [switch]$Ligera,
   [string]$Titulo = "tarea-claude",
   [string[]]$Respaldar = @(),
   [string]$Aceptacion = "",
+  [int]$TiempoAceptacion = 1800,
   [int]$TiempoMax = 1800,
   [int]$TiempoSinSalida = 180,
   [int]$Reintentos = 3,
@@ -68,10 +73,12 @@ if ($activos -gt 12) {
   exit 4
 }
 
-# --- 1. Modelo: solo NVIDIA (o auto, que elige entre los de NVIDIA) ---
-if ($Ligera) { $Modelo = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b" }
-if (-not $Modelo -or ($Modelo -ne "auto" -and -not $Modelo.StartsWith("nvidia/"))) {
-  Write-Host "[oc-tarea] ABORTADO: este plugin exige un modelo NVIDIA (el valor de -Modelo debe empezar por 'nvidia/', o ser 'auto'). Recibido: '$Modelo'"
+# --- 1. Modelos ---
+try { $modelos = Obtener-Modelos } catch { Write-Host "[oc-tarea] ABORTADO: $($_.Exception.Message)"; exit 2 }
+if ($Ligera) { $Modelo = $modelos.Ligero }
+if (-not $Modelo) { $Modelo = $modelos.Cadena[0] }
+if ($Modelo -ne "auto" -and -not (Es-Modelo $Modelo)) {
+  Write-Host "[oc-tarea] ABORTADO: -Modelo debe tener el formato proveedor/modelo, o ser 'auto'. Recibido: '$Modelo'"
   exit 2
 }
 # Corte de reintentos 429: parametro explicito > variable de entorno > 3. Con 0 se desactiva el corte.
@@ -79,16 +86,17 @@ if (-not $PSBoundParameters.ContainsKey('MaxReintentos429')) {
   if ($env:OC_MAX_REINTENTOS_429) { $MaxReintentos429 = [int]$env:OC_MAX_REINTENTOS_429 } else { $MaxReintentos429 = 3 }
 }
 
-function Ejecutar-Script([string[]]$Argumentos) {
-  # En PowerShell 5.1 cada linea que un programa escribe en stderr es un error; con "Stop" un simple aviso abortaria este script.
-  $ErrorActionPreference = "Continue"
-  & (Obtener-PsExe) -NoProfile -ExecutionPolicy Bypass -File @Argumentos 2>&1 | ForEach-Object { "$_" }
+function Ejecutar-Script([string[]]$Argumentos, [int]$Segundos = 0) {
+  $linea = (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File') + $Argumentos | ForEach-Object { Citar-Arg $_ }) -join ' '
+  return (Ejecutar-Corto (Obtener-PsExe) $linea $Segundos)
 }
 
-# --- 2. Control de requisitos (OpenCode + NVIDIA + agentes instalados) ---
+# --- 2. Control de requisitos (OpenCode + proveedor + agentes instalados) ---
 $gate = Join-Path $PSScriptRoot "gate-opencode.ps1"
 if (-not (Test-Path -LiteralPath $gate)) { Write-Host "[oc-tarea] ABORTADO: falta gate-opencode.ps1 junto a este script"; exit 1 }
-$salidaGate = (Ejecutar-Script @($gate, "-Modo", "sesion")) -join "`n"
+$argsGate = @($gate, "-Modo", "tarea")
+if ($Modelo -ne "auto") { $argsGate += @("-Modelo", $Modelo) }
+$salidaGate = (Ejecutar-Script $argsGate 600).Salida
 if ($salidaGate -match "BLOQUEO") {
   $motivo = $salidaGate
   try { $motivo = [string]((($salidaGate | ConvertFrom-Json).hookSpecificOutput).additionalContext) } catch { }
@@ -162,7 +170,7 @@ if ($Respaldar.Count -eq 0) {
   }
 }
 
-# --- 5. Carpeta de registros (la cache del plugin puede ser de solo lectura) ---
+# --- 5. Carpeta de registros ---
 function Probar-Escritura([string]$dir) {
   try {
     New-Item -ItemType Directory -Force $dir | Out-Null
@@ -173,11 +181,8 @@ function Probar-Escritura([string]$dir) {
   } catch { return $false }
 }
 $logs = $Registros
-if (-not $logs) { $logs = Join-Path $PSScriptRoot "registros" }
-if (-not (Probar-Escritura $logs)) {
-  $logs = Join-Path (Obtener-DirDatos) "registros"
-  if (-not (Probar-Escritura $logs)) { throw "No hay carpeta de registros escribible" }
-}
+if (-not $logs) { $logs = Join-Path (Obtener-DirDatos) "registros" }
+if (-not (Probar-Escritura $logs)) { throw "No se puede escribir en la carpeta de registros $logs (usa -Registros o CAPATAZ_DATOS)" }
 $sello = Get-Date -Format "yyyy-MM-dd_HHmmss"
 # El titulo forma parte del nombre del registro: fuera los caracteres que no valen en un archivo.
 $tituloArchivo = $Titulo -replace '[^\w.-]+', '_'
@@ -195,16 +200,8 @@ function Terminar([int]$Codigo) {
 
 # --- 6. Cadena de fallback y deteccion de errores recuperables ---
 # Orden fijo: se baja de modelo solo cuando el proveedor devuelve un error recuperable.
-$cadenaFallback = @(
-  "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
-  "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-  "nvidia/stepfun-ai/step-5-preview",
-  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
-  "opencode/deepseek-v4.1-flash-free",
-  "opencode/nemotron-3.5-super-vl-free",
-  "opencode/big-pickle"
-)
-$patronesTextuales = @("rate limit","rate_limit","too many requests","quota","unauthorized","timed out","timeout","overloaded","ECONNRESET")
+$cadenaFallback = @($modelos.Cadena)
+$patronesTextuales = @("rate limit","rate_limit","too many requests","quota","unauthorized","timed out","timeout","overloaded","ECONNRESET","ECONNREFUSED","unable to connect","usage limit")
 function EsErrorRecuperable {
   param([string]$textoRegistro)
   # Solo se miran las ULTIMAS 40 lineas: un "500" puede ser un puerto o un numero de linea, no un fallo del proveedor.
@@ -242,20 +239,6 @@ function ObtenerPatronFallo {
 }
 
 # --- 7. Lanzar opencode como proceso hijo ---
-function Citar-Arg([string]$a) {
-  if ($a -ne '' -and $a -notmatch '[\s"]') { return $a }
-  $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append('"')
-  $bs = 0
-  foreach ($ch in $a.ToCharArray()) {
-    if ($ch -eq [char]92) { $bs++ }
-    elseif ($ch -eq [char]34) { [void]$sb.Append([string]::new([char]92, $bs * 2 + 1)); [void]$sb.Append('"'); $bs = 0 }
-    else { if ($bs -gt 0) { [void]$sb.Append([string]::new([char]92, $bs)); $bs = 0 }; [void]$sb.Append($ch) }
-  }
-  if ($bs -gt 0) { [void]$sb.Append([string]::new([char]92, $bs * 2)) }
-  [void]$sb.Append('"')
-  return $sb.ToString()
-}
 $mensaje = $texto
 $ocPorCmd = $oc -match '\.(cmd|bat)$'
 if ($mensaje.Length -gt 24000 -or $ocPorCmd) {
@@ -266,17 +249,17 @@ if ($mensaje.Length -gt 24000 -or $ocPorCmd) {
 # cmd.exe interpreta comillas, % y otros signos aunque vayan entre comillas.
 $tituloOc = $(if ($ocPorCmd) { ($Titulo -replace '["%^&|<>!\r\n]+', ' ').Trim() } else { $Titulo })
 if (-not $tituloOc) { $tituloOc = "tarea-claude" }
-# --- Cola por modelo (NVIDIA limita las peticiones por modelo: HTTP 429) ---
-# Huecos en <carpeta del script>\cola\<modelo>-N.lock con bloqueo exclusivo (se liberan solos al morir el proceso).
-# -Modelo auto: usa el primer modelo con hueco libre: ultra, super-vl, step-5, lightning. Con un modelo concreto,
+# --- Cola por modelo (los proveedores limitan las peticiones por modelo: HTTP 429) ---
+# Huecos en <datos>\cola\<modelo>-N.lock con bloqueo exclusivo (se liberan solos al morir el proceso).
+# -Modelo auto: usa el primer modelo principal con hueco libre. Con un modelo concreto,
 # espera hueco de ESE modelo y NO cambia de modelo. El hueco se obtiene una sola vez y se mantiene toda la tarea,
 # incluidos los cambios de modelo de la cadena de fallback. Maximo por modelo: env OC_MAX_CONCURRENTES (por defecto 2).
 $maxConc = 2
 if ($env:OC_MAX_CONCURRENTES -and [int]$env:OC_MAX_CONCURRENTES -gt 0) { $maxConc = [int]$env:OC_MAX_CONCURRENTES }
 if ($Modelo -eq "auto") {
-  $candidatos = @("nvidia/nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/stepfun-ai/step-5-preview", "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b")
+  $candidatos = @($modelos.Principales)
 } else { $candidatos = @($Modelo) }
-$colaDir = Join-Path $PSScriptRoot "cola"
+$colaDir = Join-Path (Obtener-DirDatos) "cola"
 New-Item -ItemType Directory -Force $colaDir | Out-Null
 $hueco = $null
 $t0cola = Get-Date
@@ -302,15 +285,16 @@ Write-Host "[oc-tarea] modelo: $Modelo"
 $patronCola = 'queue max_wait_ms|retrying \(attempt'
 $patronCabecera = '^>\s+' + [regex]::Escape($Agente) + '\s+\S+\s+\S+'
 # Solo las lineas reales de OpenCode llevan este prefijo ANSI exacto: evita cortar por texto de herramientas.
-$patronCorte429 = '^\x1b\[93m\x1b\[1m! \x1b\[0mretrying \(attempt (\d+)\).*\b429\b'
+$patronCorte429 = '^\x1b\[93m\x1b\[1m! \x1b\[0mretrying \(attempt (\d+)\)'
 $maxIntentos = [Math]::Max(1, $Reintentos)
 $relojTotal = [System.Diagnostics.Stopwatch]::StartNew()
 
 function Invocar-Intento {
   # Un intento = un proceso hijo (opencode real o simulacion). Vigila silencio y tiempo, corta los reintentos 429.
-  # Devuelve @{ Estado = fin|silencio|tiempomax; Codigo; ConSalida; Cola; Mod401; Corte; Num429; Texto }
-  param([int]$NumIntento, [string]$ModeloHijo, [string]$Simulacion)
-  $res = @{ Estado = 'fin'; Codigo = 0; ConSalida = $false; Cola = $false; Mod401 = $false; Corte = $false; Num429 = 0; Texto = '' }
+  # Devuelve @{ Estado = fin|silencio|tiempomax; Codigo; ConSalida; Trabajo; Cola; Mod401; Corte; Num429; Texto }
+  # Trabajo: el modelo llego a responder o a usar herramientas (ConSalida incluye tambien los mensajes de error).
+  param([int]$NumIntento, [string]$ModeloHijo, [string]$Simulacion, [string]$IdSesion, [string]$MensajeHijo)
+  $res = @{ Estado = 'fin'; Codigo = 0; ConSalida = $false; Trabajo = $false; Cola = $false; Mod401 = $false; Corte = $false; Num429 = 0; Texto = '' }
   if ($Simulacion -eq 'fallo') {
     # Camino rapido de simulacion: mismo resultado que un 429 del proveedor, sin gastar modelos.
     $res.Codigo = 1; $res.ConSalida = $true; $res.Texto = "HTTP 429 Too Many Requests (simulado)"
@@ -325,7 +309,9 @@ function Invocar-Intento {
     $psi.FileName = $psExe
     $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File " + (Citar-Arg $archHijo)
   } else {
-    $ocArgs = @("run", "--auto", "--archived", "--title", $tituloOc, "--agent", $Agente, "--model", $ModeloHijo, $mensaje)
+    $ocArgs = @("run", "--auto", "--archived", "--title", $tituloOc, "--agent", $Agente, "--model", $ModeloHijo)
+    if ($IdSesion) { $ocArgs += @("--session", $IdSesion) }
+    $ocArgs += $MensajeHijo
     $lineaArgs = ($ocArgs | ForEach-Object { Citar-Arg $_ }) -join " "
     if ($ocPorCmd) { $psi.FileName = $env:ComSpec; $psi.Arguments = '/c ""' + $oc + '" ' + $lineaArgs + '"' }
     else { $psi.FileName = $oc; $psi.Arguments = $lineaArgs }
@@ -366,7 +352,7 @@ function Invocar-Intento {
       $limpia = ([regex]::Replace($hubo, '\x1b\[[0-9;?]*[A-Za-z]', '')).Trim()
       if ($limpia -match $patronCola) { $res.Cola = $true }
       elseif ($limpia -match '\b401\b|Unauthorized') { $res.Mod401 = $true; $res.ConSalida = $true }
-      elseif ($limpia -ne '' -and $limpia -notmatch $patronCabecera) { $res.ConSalida = $true }
+      elseif ($limpia -ne '' -and $limpia -notmatch $patronCabecera) { $res.ConSalida = $true; if ($limpia -notmatch '^Error: ') { $res.Trabajo = $true } }
       # Corte de reintentos 429: se compara la linea CRUDA (sin limpiar el ANSI) y se guarda el motivo en una bandera.
       if (-not $cortado -and $hubo -match $patronCorte429) {
         $n429 = [int]$Matches[1]
@@ -401,6 +387,15 @@ function Invocar-Intento {
   return $res
 }
 
+# Sesion de OpenCode: con un identificador propio, otro modelo puede continuar el trabajo a medias. Solo si "run" sabe crearla.
+$conSesion = $false
+try {
+  $conSesion = (Ejecutar-OpenCode $oc 'run --help' 20).Salida -match '--session.*create if it does not exist'
+} catch { }
+$idSesion = ''
+$hayTrabajo = $false
+$mensajeActual = $mensaje
+
 # Lista de candidatos: empieza en el modelo pedido; si no esta en la cadena, despues de el se recorre la cadena completa.
 $pedido = $Modelo
 if (-not $pedido) {
@@ -420,8 +415,9 @@ foreach ($m in $candidatosFallback) {
   # Reparto por grupo segun la posicion en la cadena de fallback: pesado -> tarea, medio -> subagentes, pruebas -> D08.
   $idxModelo = [Array]::IndexOf($cadenaFallback, $m)
   if ($idxModelo -ge 0) {
-    $mPruebas = $cadenaFallback[[Math]::Max(1, $idxModelo)]
-    $mMedio = $cadenaFallback[[Math]::Max(2, $idxModelo)]
+    $ultimoIdx = $cadenaFallback.Count - 1
+    $mPruebas = $cadenaFallback[[Math]::Min($ultimoIdx, [Math]::Max(1, $idxModelo))]
+    $mMedio = $cadenaFallback[[Math]::Min($ultimoIdx, [Math]::Max(2, $idxModelo))]
   } else {
     $mPruebas = $m
     $mMedio = $m
@@ -448,14 +444,17 @@ foreach ($m in $candidatosFallback) {
   while ($true) {
     $intento++
     $totalIntentos++
-    $r = Invocar-Intento -NumIntento $totalIntentos -ModeloHijo $m -Simulacion $simulacion
+    if ($conSesion -and -not $hayTrabajo) { $idSesion = "ses_capataz" + [guid]::NewGuid().ToString("N").Substring(0, 20) }
+    if ($idSesion) { Escribir-Registro "[oc-tarea] sesion: $idSesion$(if ($hayTrabajo) { ' (continua el trabajo del modelo anterior)' })" }
+    $r = Invocar-Intento -NumIntento $totalIntentos -ModeloHijo $m -Simulacion $simulacion -IdSesion $idSesion -MensajeHijo $mensajeActual
+    if ($r.Trabajo) { $hayTrabajo = $true }
     if ($r.Estado -eq 'tiempomax') {
       Escribir-Registro "[oc-tarea] TIEMPO AGOTADO (limite $TiempoMax s); proceso hijo y su arbol terminados; no se marca COMPLETO"
       "[oc-tarea] registro=$log"; Terminar 124
     }
     if ($r.Corte) {
-      Escribir-Registro "[oc-tarea] CORTE: opencode llevaba $($r.Num429) reintentos de 429 con $m; se mata y se pasa al siguiente modelo"
-      $motivoFallback = "429"
+      Escribir-Registro "[oc-tarea] CORTE: opencode llevaba $($r.Num429) reintentos con $m; se mata y se pasa al siguiente modelo"
+      $motivoFallback = "reintentos del proveedor"
       break
     }
     if ($r.Estado -eq 'silencio') {
@@ -471,7 +470,7 @@ foreach ($m in $candidatosFallback) {
     }
     # Intento sin respuesta del proveedor: reintento con el MISMO modelo.
     if ($intento -ge $maxIntentos) {
-      Escribir-Registro "[oc-tarea] NVIDIA no responde con el modelo $m tras $intento intentos (silencio o cola del proveedor). No se marca COMPLETO"
+      Escribir-Registro "[oc-tarea] el proveedor no responde con el modelo $m tras $intento intentos (silencio o cola del proveedor). No se marca COMPLETO"
       "[oc-tarea] registro=$log"; Terminar 125
     }
     $espera = $(if ($intento -eq 1) { 20 } else { 60 })
@@ -479,7 +478,7 @@ foreach ($m in $candidatosFallback) {
       Escribir-Registro "[oc-tarea] TIEMPO AGOTADO (limite $TiempoMax s) esperando el reintento; no se marca COMPLETO"
       "[oc-tarea] registro=$log"; Terminar 124
     }
-    Escribir-Registro "[oc-tarea] intento ${intento}: sin respuesta de NVIDIA con $m, reintento en $espera s"
+    Escribir-Registro "[oc-tarea] intento ${intento}: sin respuesta del proveedor con $m, reintento en $espera s"
     Start-Sleep -Seconds $espera
   }
 
@@ -505,8 +504,11 @@ foreach ($m in $candidatosFallback) {
   if ($idxAct -ge 0 -and $idxAct -lt ($candidatosFallback.Count - 1)) {
     $siguiente = $candidatosFallback[$idxAct + 1]
     Escribir-Registro "[oc-tarea] FALLBACK: $m -> $siguiente (motivo: $motivoFallback)"
-    if ($siguiente -like "opencode/*") {
-      Escribir-Registro "[oc-tarea] AVISO TITULAR: NVIDIA caido, usando modelo gratuito de OpenCode"
+    if ($siguiente -like "opencode/*" -and $m -notlike "opencode/*") {
+      Escribir-Registro "[oc-tarea] AVISO TITULAR: los modelos principales no responden, usando modelo gratuito de OpenCode"
+    }
+    if ($hayTrabajo) {
+      $mensajeActual = "Otro modelo empezo esta tarea y se corto ($motivoFallback). Continuala desde donde se quedo: comprueba primero que esta ya hecho y no lo repitas. Las instrucciones completas de la tarea estan en el archivo $promptAbs"
     }
   } else {
     Escribir-Registro "[oc-tarea] FALLBACK AGOTADO (motivo: $motivoFallback)"
@@ -547,9 +549,11 @@ if (-not $Aceptacion) {
   Escribir-Registro $msg
   Terminar 0
 }
-$salida = Ejecutar-Script @($Aceptacion, "-Proyecto", $Proyecto)
-$ac = $LASTEXITCODE
-$w.WriteLine("`n[oc-tarea] --- salida literal de aceptacion ---`n" + ($salida -join "`n") + "`n[oc-tarea] aceptacion exit=$ac")
+$ra = Ejecutar-Script @($Aceptacion, "-Proyecto", $Proyecto) $TiempoAceptacion
+$salida = $ra.Salida
+$ac = $ra.Codigo
+if ($ra.Agotado) { $salida += "`n[oc-tarea] la aceptacion ha superado el limite de $TiempoAceptacion s; proceso y su arbol terminados" }
+$w.WriteLine("`n[oc-tarea] --- salida literal de aceptacion ---`n" + $salida + "`n[oc-tarea] aceptacion exit=$ac")
 $salida
 "[oc-tarea] aceptacion exit=$ac"
 if ($ac -eq 0) {
