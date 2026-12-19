@@ -65,7 +65,8 @@ while ($true) {
         if ($l -match 'FALLBACK|CORTE|AVISO|AGOTADO') { Write-Host $l -ForegroundColor Yellow }
         elseif ($l -match '^\[oc-tarea\]') { Write-Host $l -ForegroundColor Green }
         else { Write-Host $l }
-        if ($l -match '^\[oc-tarea\] (ACEPTACION=|salida=)') { $fin = $true }
+        # "salida=0" no es el final: despues viene la aceptacion. Los registros anteriores a 0.8.0 no tienen linea FIN.
+        if ($l -match '^\[oc-tarea\] (FIN exit=|ACEPTACION=|salida=[1-9])') { $fin = $true }
       }
     } catch {}
   }

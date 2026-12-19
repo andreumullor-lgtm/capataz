@@ -12,7 +12,7 @@
 # Copia plana a <Destino>/agents/. Si un agente existe con contenido distinto, lo respalda antes en
 # <Destino>/_respaldo-borrados/<fecha_hora>/agents/ (una carpeta por ejecucion, nunca se pisa una copia anterior).
 # opencode.json: si no existe, se copia la plantilla. Si existe, se respalda y se fusiona SOLO el bloque "agents"
-# (modelo y permisos de los agentes instalados); el resto de tu configuracion no se toca.
+# (modelo y permisos de los agentes instalados); el resto de tu configuracion no se toca. Si no se puede leer, no se cambia nada.
 # Escribe <Destino>/agents/.capataz-version con la version del plugin (la usa el control de arranque).
 # No imprime claves ni lee variables de entorno de credenciales. Fichero solo ASCII.
 param(
@@ -29,7 +29,18 @@ if (-not $Destino) { $Destino = Obtener-ConfigOpenCode }
 $raiz = Split-Path -Parent $PSScriptRoot
 $dirOc = Join-Path $raiz "opencode"
 $dirAg = Join-Path $dirOc "agents"
-$version = (Get-Content -Raw -LiteralPath (Join-Path (Join-Path $raiz ".claude-plugin") "plugin.json") | ConvertFrom-Json).version
+$version = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path $raiz ".claude-plugin") "plugin.json") | ConvertFrom-Json).version
+
+# La configuracion se lee antes de escribir nada. Siempre como UTF-8: PowerShell 5.1 la leeria en ANSI y estropearia los acentos.
+$cfgDestino = Join-Path $Destino "opencode.json"
+$cfg = $null
+if (Test-Path -LiteralPath $cfgDestino) {
+  try { $cfg = Get-Content -Raw -Encoding UTF8 -LiteralPath $cfgDestino | ConvertFrom-Json } catch { }
+  if ($null -eq $cfg) {
+    Write-Host "ERROR: $cfgDestino no es JSON valido (PowerShell 5.1 no admite comentarios). Corrigelo y repite. No se ha cambiado nada."
+    exit 1
+  }
+}
 
 # Lista de reserva
 $reserva = @{}
@@ -104,16 +115,14 @@ Write-Host "Agentes: $nuevos nuevos, $sustituidos sustituidos (con respaldo), $i
 
 # opencode.json
 $cfgOrigen = Join-Path $dirOc "opencode.json"
-$cfgDestino = Join-Path $Destino "opencode.json"
-$plantilla = Get-Content -Raw -LiteralPath $cfgOrigen | ConvertFrom-Json
+$plantilla = Get-Content -Raw -Encoding UTF8 -LiteralPath $cfgOrigen | ConvertFrom-Json
 # Agentes instalados ahora en el destino (o que lo estaran): seleccionados + los del plugin que sigan alli sin -Limpiar.
 $instalados = @{}
 foreach ($n in $nombresSel.Keys) { $instalados[$n] = $true }
 if (-not $Limpiar) {
   foreach ($n in $todos.Keys) { if (Test-Path -LiteralPath (Join-Path $dirAgentes ($n + '.md'))) { $instalados[$n] = $true } }
 }
-if (Test-Path -LiteralPath $cfgDestino) {
-  $cfg = Get-Content -Raw -LiteralPath $cfgDestino | ConvertFrom-Json
+if ($null -ne $cfg) {
   if (-not ($cfg.PSObject.Properties.Name -contains 'agents')) { $cfg | Add-Member -NotePropertyName agents -NotePropertyValue ([pscustomobject]@{}) }
   $cambios = 0
   foreach ($p in $plantilla.agents.PSObject.Properties) {
@@ -143,13 +152,13 @@ if (Test-Path -LiteralPath $cfgDestino) {
     Write-Host "opencode.json: $cambios entradas del bloque agents fusionadas (respaldo en $dirResp)."
   }
 } elseif ($Simular) {
-  Write-Host "[SIMULACION] copiaria opencode.json (plantilla con placeholders: rellena modelo y claves por variable de entorno)."
+  Write-Host "[SIMULACION] copiaria opencode.json (plantilla)."
 } else {
   New-Item -ItemType Directory -Force $Destino | Out-Null
   $quitar = @($plantilla.agents.PSObject.Properties.Name | Where-Object { -not $instalados.ContainsKey($_) })
   foreach ($n in $quitar) { $plantilla.agents.PSObject.Properties.Remove($n) }
   [IO.File]::WriteAllText($cfgDestino, ($plantilla | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
-  Write-Host "Copiado opencode.json (plantilla con placeholders: ajusta modelo, proveedores y claves)."
+  Write-Host "Copiado opencode.json (plantilla: ajusta el modelo y los proveedores si lo necesitas)."
 }
 
 # Marca de version

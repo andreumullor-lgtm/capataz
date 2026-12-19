@@ -28,7 +28,8 @@
 # -Simulaciones sin gastar modelos: OC_TAREA_SIMULAR_FALLO=<modelo[,modelo...]> falla esa tarea con un 429 simulado;
 #   OC_TAREA_SIMULAR_REINTENTOS=<modelo...]> lanza un hijo que imprime los reintentos 429 reales de OpenCode, para probar el corte.
 # -Respaldar: rutas (ficheros o carpetas, absolutas o relativas a -Proyecto) que la tarea va a tocar. Antes de lanzar se
-#   copian a <Proyecto>\_respaldo-borrados\<yyyy-MM-dd>\<ruta relativa>. Si una copia falla, se aborta.
+#   copian a <Proyecto>\_respaldo-borrados\<yyyy-MM-dd_HHmmss>\<ruta relativa>: una carpeta por tarea, nunca se pisa una copia
+#   anterior. Con "." se copia el proyecto entero menos _respaldo-borrados y node_modules. Si una copia falla, se aborta.
 # -Aceptacion: script .ps1 que se ejecuta FUERA de OpenCode tras la tarea con -Proyecto <Proyecto>. Solo ACEPTACION=OK
 #   cuenta como COMPLETO. Si la aceptacion falla, exit 1 aunque opencode devuelva 0.
 # -Registros: carpeta del registro (.log). Por defecto <carpeta del script>\registros; si no es escribible,
@@ -78,10 +79,16 @@ if (-not $PSBoundParameters.ContainsKey('MaxReintentos429')) {
   if ($env:OC_MAX_REINTENTOS_429) { $MaxReintentos429 = [int]$env:OC_MAX_REINTENTOS_429 } else { $MaxReintentos429 = 3 }
 }
 
+function Ejecutar-Script([string[]]$Argumentos) {
+  # En PowerShell 5.1 cada linea que un programa escribe en stderr es un error; con "Stop" un simple aviso abortaria este script.
+  $ErrorActionPreference = "Continue"
+  & (Obtener-PsExe) -NoProfile -ExecutionPolicy Bypass -File @Argumentos 2>&1 | ForEach-Object { "$_" }
+}
+
 # --- 2. Control de requisitos (OpenCode + NVIDIA + agentes instalados) ---
 $gate = Join-Path $PSScriptRoot "gate-opencode.ps1"
 if (-not (Test-Path -LiteralPath $gate)) { Write-Host "[oc-tarea] ABORTADO: falta gate-opencode.ps1 junto a este script"; exit 1 }
-$salidaGate = (& (Obtener-PsExe) -NoProfile -ExecutionPolicy Bypass -File $gate -Modo sesion 2>&1 | ForEach-Object { "$_" }) -join "`n"
+$salidaGate = (Ejecutar-Script @($gate, "-Modo", "sesion")) -join "`n"
 if ($salidaGate -match "BLOQUEO") {
   $motivo = $salidaGate
   try { $motivo = [string]((($salidaGate | ConvertFrom-Json).hookSpecificOutput).additionalContext) } catch { }
@@ -102,17 +109,44 @@ $texto = Get-Content -Raw -Encoding UTF8 -LiteralPath $promptAbs
 if ($Aceptacion -and -not (Test-Path -LiteralPath $Aceptacion)) { throw "No existe el script de aceptacion $Aceptacion" }
 
 # --- 4. Respaldo previo (antes de lanzar opencode) ---
+function Nueva-CarpetaRespaldo([string]$Raiz) {
+  # Carpeta nueva por tarea. Sin -Force, New-Item falla si ya existe: dos tareas en el mismo segundo no la comparten.
+  New-Item -ItemType Directory -Force $Raiz | Out-Null
+  $base = Get-Date -Format "yyyy-MM-dd_HHmmss"
+  for ($i = 1; $i -le 50; $i++) {
+    $d = Join-Path $Raiz $(if ($i -eq 1) { $base } else { "$base-$i" })
+    try { New-Item -ItemType Directory $d -ErrorAction Stop | Out-Null; return $d } catch { if (-not (Test-Path -LiteralPath $d)) { throw } }
+  }
+  throw "no se pudo crear una carpeta de respaldo nueva en $Raiz"
+}
+function Copiar-Respaldo([string]$Origen, [string]$Destino, [string[]]$Excluir = @()) {
+  # Una carpeta se copia por contenido: Copy-Item la anidaria (src\src) si el destino ya existe.
+  if (-not (Test-Path -LiteralPath $Origen -PathType Container)) { Copy-Item -LiteralPath $Origen -Destination $Destino -Force -ErrorAction Stop; return }
+  New-Item -ItemType Directory -Force $Destino | Out-Null
+  Get-ChildItem -LiteralPath $Origen -Force | Where-Object { $Excluir -notcontains $_.Name } |
+    ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $Destino -Recurse -Force -ErrorAction Stop }
+}
 # Con "powershell -File" una lista a,b llega como un solo texto: se separa por comas.
 $Respaldar = @($Respaldar | ForEach-Object { $_ -split ',' } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
 if ($Respaldar.Count -eq 0) {
   Write-Host "[oc-tarea] AVISO: sin -Respaldar; la tarea no tiene respaldo previo declarado"
 } else {
-  $destBase = Join-Path $Proyecto (("_respaldo-borrados" + $sep) + (Get-Date -Format "yyyy-MM-dd"))
+  $raizResp = Join-Path $Proyecto "_respaldo-borrados"
+  $destBase = ""
   foreach ($r in $Respaldar) {
     try {
       $abs = if ([System.IO.Path]::IsPathRooted($r)) { $r } else { Join-Path $Proyecto $r }
       if (-not (Test-Path -LiteralPath $abs)) { Write-Host "[oc-tarea] AVISO: no existe '$r', se salta (puede ser nuevo)"; continue }
       $abs = (Resolve-Path -LiteralPath $abs).Path.TrimEnd('\', '/')
+      if (($raizResp + $sep).StartsWith($abs + $sep, [System.StringComparison]::OrdinalIgnoreCase) -and $abs -ne $Proyecto) {
+        throw "contiene la carpeta de respaldos del proyecto (se copiaria dentro de si misma); indica rutas mas concretas"
+      }
+      if (-not $destBase) { $destBase = Nueva-CarpetaRespaldo $raizResp }
+      if ($abs -eq $Proyecto) {
+        Copiar-Respaldo $abs $destBase @("_respaldo-borrados", "node_modules")
+        Write-Host "[oc-tarea] respaldo: proyecto entero (sin _respaldo-borrados ni node_modules)"
+        continue
+      }
       if ($abs.StartsWith($Proyecto + $sep, [System.StringComparison]::OrdinalIgnoreCase)) {
         $rel = $abs.Substring($Proyecto.Length + 1)
       } else {
@@ -120,7 +154,7 @@ if ($Respaldar.Count -eq 0) {
       }
       $dest = Join-Path $destBase $rel
       New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
-      Copy-Item -LiteralPath $abs -Destination $dest -Recurse -Force -ErrorAction Stop
+      Copiar-Respaldo $abs $dest
       Write-Host "[oc-tarea] respaldo: $rel"
     } catch {
       throw "[oc-tarea] FALLO de respaldo en '$r': $($_.Exception.Message). Abortado antes de lanzar opencode."
@@ -145,11 +179,19 @@ if (-not (Probar-Escritura $logs)) {
   if (-not (Probar-Escritura $logs)) { throw "No hay carpeta de registros escribible" }
 }
 $sello = Get-Date -Format "yyyy-MM-dd_HHmmss"
-$log = Join-Path $logs "$sello-$Titulo.log"
+# El titulo forma parte del nombre del registro: fuera los caracteres que no valen en un archivo.
+$tituloArchivo = $Titulo -replace '[^\w.-]+', '_'
+if ($tituloArchivo.Length -gt 80) { $tituloArchivo = $tituloArchivo.Substring(0, 80) }
+$log = Join-Path $logs "$sello-$tituloArchivo.log"
 $w = New-Object System.IO.StreamWriter($log, $false, (New-Object System.Text.UTF8Encoding($false)))
 $w.AutoFlush = $true
 function Escribir-Registro([string]$m) { Write-Host $m; $w.WriteLine($m) }
-function Cerrar-Registro { try { $w.Flush(); $w.Close(); $w.Dispose() } catch { } }
+function Terminar([int]$Codigo) {
+  # Ultima linea del registro en todos los finales: ver-tareas.ps1 -Log se cierra al verla.
+  Escribir-Registro "[oc-tarea] FIN exit=$Codigo"
+  try { $w.Flush(); $w.Close(); $w.Dispose() } catch { }
+  exit $Codigo
+}
 
 # --- 6. Cadena de fallback y deteccion de errores recuperables ---
 # Orden fijo: se baja de modelo solo cuando el proveedor devuelve un error recuperable.
@@ -215,10 +257,15 @@ function Citar-Arg([string]$a) {
   return $sb.ToString()
 }
 $mensaje = $texto
-if ($mensaje.Length -gt 24000) {
-  # La linea de comandos de Windows tiene limite: se le pide a OpenCode que lea el prompt del archivo.
+$ocPorCmd = $oc -match '\.(cmd|bat)$'
+if ($mensaje.Length -gt 24000 -or $ocPorCmd) {
+  # La linea de comandos de Windows tiene limite, y cmd.exe (OpenCode instalado con npm) corta el texto en el primer salto de
+  # linea: se le pide a OpenCode que lea el prompt del archivo.
   $mensaje = "Lee el archivo " + $promptAbs + " y ejecuta exactamente las instrucciones que contiene."
 }
+# cmd.exe interpreta comillas, % y otros signos aunque vayan entre comillas.
+$tituloOc = $(if ($ocPorCmd) { ($Titulo -replace '["%^&|<>!\r\n]+', ' ').Trim() } else { $Titulo })
+if (-not $tituloOc) { $tituloOc = "tarea-claude" }
 # --- Cola por modelo (NVIDIA limita las peticiones por modelo: HTTP 429) ---
 # Huecos en <carpeta del script>\cola\<modelo>-N.lock con bloqueo exclusivo (se liberan solos al morir el proceso).
 # -Modelo auto: usa el primer modelo con hueco libre: ultra, super-vl, step-5, lightning. Con un modelo concreto,
@@ -248,7 +295,7 @@ while (-not $hueco) {
   }
   if ($hueco) { break }
   if (-not $avisadoCola) { Write-Host "[oc-tarea] EN COLA: todos los huecos ocupados; espero ($Titulo)"; $avisadoCola = $true }
-  if (((Get-Date) - $t0cola).TotalSeconds -gt 7200) { Write-Host "[oc-tarea] ABORTADO: espera en cola superior a 2 h"; exit 5 }
+  if (((Get-Date) - $t0cola).TotalSeconds -gt 7200) { Escribir-Registro "[oc-tarea] ABORTADO: espera en cola superior a 2 h"; Terminar 5 }
   Start-Sleep -Seconds 5
 }
 Write-Host "[oc-tarea] modelo: $Modelo"
@@ -278,9 +325,9 @@ function Invocar-Intento {
     $psi.FileName = $psExe
     $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File " + (Citar-Arg $archHijo)
   } else {
-    $ocArgs = @("run", "--auto", "--archived", "--title", $Titulo, "--agent", $Agente, "--model", $ModeloHijo, $mensaje)
+    $ocArgs = @("run", "--auto", "--archived", "--title", $tituloOc, "--agent", $Agente, "--model", $ModeloHijo, $mensaje)
     $lineaArgs = ($ocArgs | ForEach-Object { Citar-Arg $_ }) -join " "
-    if ($oc -match '\.(cmd|bat)$') { $psi.FileName = $env:ComSpec; $psi.Arguments = '/c ""' + $oc + '" ' + $lineaArgs + '"' }
+    if ($ocPorCmd) { $psi.FileName = $env:ComSpec; $psi.Arguments = '/c ""' + $oc + '" ' + $lineaArgs + '"' }
     else { $psi.FileName = $oc; $psi.Arguments = $lineaArgs }
   }
   $psi.WorkingDirectory = $Proyecto
@@ -404,7 +451,7 @@ foreach ($m in $candidatosFallback) {
     $r = Invocar-Intento -NumIntento $totalIntentos -ModeloHijo $m -Simulacion $simulacion
     if ($r.Estado -eq 'tiempomax') {
       Escribir-Registro "[oc-tarea] TIEMPO AGOTADO (limite $TiempoMax s); proceso hijo y su arbol terminados; no se marca COMPLETO"
-      Cerrar-Registro; "[oc-tarea] registro=$log"; exit 124
+      "[oc-tarea] registro=$log"; Terminar 124
     }
     if ($r.Corte) {
       Escribir-Registro "[oc-tarea] CORTE: opencode llevaba $($r.Num429) reintentos de 429 con $m; se mata y se pasa al siguiente modelo"
@@ -415,7 +462,7 @@ foreach ($m in $candidatosFallback) {
       Escribir-Registro "[oc-tarea] intento ${intento}: $TiempoSinSalida s sin salida con $m; hijo y su arbol terminados"
       if ($r.ConSalida) {
         Escribir-Registro "[oc-tarea] el agente ya habia producido salida: NO se reintenta (podria repetir acciones). No se marca COMPLETO"
-        Cerrar-Registro; "[oc-tarea] registro=$log"; exit 125
+        "[oc-tarea] registro=$log"; Terminar 125
       }
     } else {
       $codigo = $r.Codigo
@@ -425,12 +472,12 @@ foreach ($m in $candidatosFallback) {
     # Intento sin respuesta del proveedor: reintento con el MISMO modelo.
     if ($intento -ge $maxIntentos) {
       Escribir-Registro "[oc-tarea] NVIDIA no responde con el modelo $m tras $intento intentos (silencio o cola del proveedor). No se marca COMPLETO"
-      Cerrar-Registro; "[oc-tarea] registro=$log"; exit 125
+      "[oc-tarea] registro=$log"; Terminar 125
     }
     $espera = $(if ($intento -eq 1) { 20 } else { 60 })
     if (($relojTotal.Elapsed.TotalSeconds + $espera) -ge $TiempoMax) {
       Escribir-Registro "[oc-tarea] TIEMPO AGOTADO (limite $TiempoMax s) esperando el reintento; no se marca COMPLETO"
-      Cerrar-Registro; "[oc-tarea] registro=$log"; exit 124
+      "[oc-tarea] registro=$log"; Terminar 124
     }
     Escribir-Registro "[oc-tarea] intento ${intento}: sin respuesta de NVIDIA con $m, reintento en $espera s"
     Start-Sleep -Seconds $espera
@@ -491,18 +538,16 @@ $w.WriteLine("[oc-tarea] salida=$codigoSalida intentos=$totalIntentos")
 if ($codigoSalida -ne 0) {
   $msg = "[oc-tarea] opencode fallo (exit $codigoSalida); no se marca COMPLETO"
   Escribir-Registro $msg
-  Cerrar-Registro
-  exit $codigoSalida
+  Terminar $codigoSalida
 }
 
 # --- 8. Aceptacion fuera de OpenCode ---
 if (-not $Aceptacion) {
   $msg = "[oc-tarea] ACEPTACION=NO_DEFINIDA (no cuenta como COMPLETO)"
   Escribir-Registro $msg
-  Cerrar-Registro
-  exit 0
+  Terminar 0
 }
-$salida = & $psExe -NoProfile -ExecutionPolicy Bypass -File $Aceptacion -Proyecto $Proyecto 2>&1 | ForEach-Object { "$_" }
+$salida = Ejecutar-Script @($Aceptacion, "-Proyecto", $Proyecto)
 $ac = $LASTEXITCODE
 $w.WriteLine("`n[oc-tarea] --- salida literal de aceptacion ---`n" + ($salida -join "`n") + "`n[oc-tarea] aceptacion exit=$ac")
 $salida
@@ -510,11 +555,9 @@ $salida
 if ($ac -eq 0) {
   $msg = "[oc-tarea] ACEPTACION=OK"
   Escribir-Registro $msg
-  Cerrar-Registro
-  exit 0
+  Terminar 0
 } else {
   $msg = "[oc-tarea] ACEPTACION=FALLIDA (exit $ac)"
   Escribir-Registro $msg
-  Cerrar-Registro
-  exit 1
+  Terminar 1
 }

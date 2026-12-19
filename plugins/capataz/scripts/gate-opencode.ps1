@@ -1,9 +1,10 @@
 # gate-opencode.ps1 - Control de requisitos del plugin (PowerShell 5.1; fichero solo ASCII).
-# Exige: (1) OpenCode instalado y respondiendo con ALGUN modelo de la cadena de NVIDIA (llamada minima real,
-#         30 s como maximo por modelo) y (2) agentes instalados en OpenCode (existe direccion.md en <config>\agents).
+# Exige: (1) OpenCode instalado, (2) agentes instalados en OpenCode (existe direccion.md en <config>\agents) y (3) ALGUN modelo
+#         de la cadena de NVIDIA respondiendo (llamada minima real, 30 s como maximo por modelo). Las dos primeras son locales,
+#         se miran siempre y no pasan por la cache.
 # Cadena de modelos, en este orden; vale el PRIMERO que responda: ultra, super-vl, step-5-preview, lightning.
 # Si $Modelo es uno de la cadena, se prueba el primero. La saturacion (429, "retrying (attempt", cola/queue) pasa al
-# siguiente modelo; 401/Unauthorized bloquea de inmediato (clave mala). Solo si NINGUNO responde hay BLOQUEO por saturacion.
+# siguiente modelo; 401/Unauthorized (clave mala) y la conexion rechazada (sin red o proxy parado) bloquean de inmediato. Solo si NINGUNO responde hay BLOQUEO por saturacion.
 #
 #   -Modo sesion : hook SessionStart. Si todo va bien no imprime nada; si falla imprime el JSON SessionStart con el bloqueo.
 #   -SimularResultado ok|fallo : SOLO PARA PRUEBAS. Salta la comprobacion real y no toca la cache.
@@ -57,7 +58,7 @@ function Config-OpenCode { return (Obtener-ConfigOpenCode) }
 
 function Probar-Modelo {
   # Una llamada minima real a un modelo concreto. Devuelve @{ estado; codigo; salida; motivo }
-  # estado: ok | saturado | clave | error | noarranca
+  # estado: ok | saturado | conexion | clave | error | noarranca
   param([string]$cli, [string]$mod)
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $args2 = 'run --model ' + $mod + ' "Responde solo OK"'
@@ -76,15 +77,22 @@ function Probar-Modelo {
   try { $proc.StandardInput.Close() } catch { }
   $tOut = $proc.StandardOutput.ReadToEndAsync()
   $tErr = $proc.StandardError.ReadToEndAsync()
+  $patronConexion = 'ECONNREFUSED|ConnectionRefused|Unable to connect'
+  $rConexion = @{ estado = 'conexion'; codigo = -1; salida = ''; motivo = 'conexion rechazada al llamar a NVIDIA: comprueba la red y, si usas un proxy o limitador local, que este arrancado' }
   if (-not $proc.WaitForExit(30000)) {
     Detener-Arbol $proc.Id
+    # OpenCode reintenta por su cuenta: lo que escribio antes de cortarlo dice si es saturacion o conexion.
+    $parcial = ''
+    foreach ($tarea in @($tOut, $tErr)) { try { if ($tarea.Wait(3000)) { $parcial += $tarea.Result } } catch { } }
+    if ($parcial -match $patronConexion) { return $rConexion }
     return @{ estado = 'saturado'; codigo = -1; salida = ''; motivo = ('sin respuesta en 30 s: ' + $mod) }
   }
   $proc.WaitForExit()
   $salida = ''
   try { $salida = ($tOut.Result + ' ' + $tErr.Result) } catch { }
   $codigo = $proc.ExitCode
-  if ($salida -match '401|Unauthorized') { return @{ estado = 'clave'; codigo = $codigo; salida = $salida; motivo = 'clave de NVIDIA ausente o invalida' } }
+  if ($codigo -ne 0 -and $salida -match $patronConexion) { return $rConexion }
+  if ($salida -match '\b401\b|Unauthorized') { return @{ estado = 'clave'; codigo = $codigo; salida = $salida; motivo = 'clave de NVIDIA ausente o invalida' } }
   if ($salida -match 'queue max_wait_ms|retrying \(attempt|429|queue') {
     return @{ estado = 'saturado'; codigo = $codigo; salida = $salida; motivo = ('modelo saturado: ' + $mod) }
   }
@@ -98,20 +106,14 @@ function Probar-Modelo {
 function Comprobar-Real {
   # Devuelve @{ ok = $true/$false; motivo = '...' }
   # Prueba la cadena en orden y acepta el primer modelo que responda.
-  $cli = Buscar-OpenCode
-  if (-not $cli) { return @{ ok = $false; motivo = 'OpenCode no instalado' } }
+  param([string]$cli)
   $falloConcreto = ''
   foreach ($m in $orden) {
     $r = Probar-Modelo $cli $m
     if ($r.estado -eq 'clave') { return @{ ok = $false; motivo = 'clave de NVIDIA ausente o invalida' } }
+    if ($r.estado -eq 'conexion') { return @{ ok = $false; motivo = $r.motivo } }
     if ($r.estado -eq 'noarranca') { return @{ ok = $false; motivo = 'fallo de OpenCode/NVIDIA (no arranca el CLI)' } }
-    if ($r.estado -eq 'ok') {
-      $dir = Config-OpenCode
-      if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $dir 'agents') 'direccion.md'))) {
-        return @{ ok = $false; motivo = 'agentes no instalados en OpenCode: ejecuta scripts/instalar-agentes-opencode.ps1 (modifica tu configuracion de OpenCode; pide permiso al usuario)' }
-      }
-      return @{ ok = $true; motivo = '' }
-    }
+    if ($r.estado -eq 'ok') { return @{ ok = $true; motivo = '' } }
     if ($r.estado -eq 'error' -and -not $falloConcreto) { $falloConcreto = $r.motivo }
   }
   if ($falloConcreto) { return @{ ok = $false; motivo = $falloConcreto } }
@@ -121,6 +123,12 @@ function Comprobar-Real {
 function Obtener-Estado {
   if ($SimularResultado -eq 'ok') { return @{ ok = $true; motivo = '' } }
   if ($SimularResultado -eq 'fallo') { return @{ ok = $false; motivo = 'resultado simulado: fallo' } }
+  # Comprobaciones locales primero: son instantaneas y no gastan una llamada al modelo.
+  $cli = Buscar-OpenCode
+  if (-not $cli) { return @{ ok = $false; motivo = 'OpenCode no instalado' } }
+  if (-not (Test-Path -LiteralPath (Join-Path (Join-Path (Config-OpenCode) 'agents') 'direccion.md'))) {
+    return @{ ok = $false; motivo = 'agentes no instalados en OpenCode: ejecuta scripts/instalar-agentes-opencode.ps1 (modifica tu configuracion de OpenCode; pide permiso al usuario)' }
+  }
   $ahora = [int][double]::Parse(([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()).ToString())
   if (Test-Path -LiteralPath $cacheFile) {
     try {
@@ -131,7 +139,7 @@ function Obtener-Estado {
       }
     } catch { }
   }
-  $r = Comprobar-Real
+  $r = Comprobar-Real $cli
   try {
     (@{ ok = $r.ok; motivo = $r.motivo; epoch = $ahora } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $cacheFile -Encoding ASCII
   } catch { }
@@ -143,7 +151,7 @@ try {
   if ($e.ok) {
     # Aviso (no bloquea) si los agentes instalados en OpenCode son de otra version del plugin.
     try {
-      $vPlugin = (Get-Content -Raw -LiteralPath (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
+      $vPlugin = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
       $fV = Join-Path (Join-Path (Config-OpenCode) 'agents') '.capataz-version'
       $vInst = if (Test-Path -LiteralPath $fV) { (Get-Content -Raw -LiteralPath $fV).Trim() } else { 'desconocida' }
       if (-not $SimularResultado -and $vPlugin -and $vInst -ne $vPlugin) {

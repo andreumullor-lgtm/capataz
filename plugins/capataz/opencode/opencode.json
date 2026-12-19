@@ -24,54 +24,6 @@
           "name": "MiniMax M3.1 Flash"
         }
       }
-    },
-    "ollama": {
-      "settings": {
-        "baseURL": "http://127.0.0.1:11434/v1"
-      }
-    },
-    "anthropic": {
-      "settings": {
-        "baseURL": "https://gateway.ai.cloudflare.com/v1/<TU_ID_DE_CUENTA>/opencode/anthropic",
-        "apiKey": "<TU_CLAVE>"
-      },
-      "headers": {
-        "cf-aig-authorization": "<TU_CLAVE>"
-      }
-    }
-  },
-  "mcp": {
-    "servers": {
-      "browse": {
-        "type": "local",
-        "command": [
-          "C:\\\\Users\\\\[NOMBRE]\\\\.local\\\\bin\\\\browse.exe",
-          "mcp"
-        ],
-        "cwd": "C:\\\\Users\\\\[NOMBRE]",
-        "pool": true,
-        "environment": {
-          "OPENCODE_BROWSER_RUNTIME": "auto-update"
-        }
-      },
-      "playwright": {
-        "type": "local",
-        "command": [
-          "npx.cmd",
-          "-y",
-          "@playwright/mcp@0.0.86"
-        ]
-      },
-      "chrome-devtools": {
-        "type": "local",
-        "command": [
-          "npx.cmd",
-          "-y",
-          "chrome-devtools-mcp@1.13.0",
-          "--no-usage-statistics",
-          "--no-performance-crux"
-        ]
-      }
     }
   },
   "agents": {

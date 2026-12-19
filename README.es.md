@@ -59,7 +59,7 @@ Cadena de fallback (orden): `nvidia/nvidia/nemotron-3-ultra-550b-a55b` → `nvid
 Límites medidos (2026-12-11): ultra y lightning, máx. 4 peticiones simultáneas; mantener cada modelo por debajo de 20 peticiones/min.
 
 Reparto por agente (según posición en la cadena):
-- `OC_M_PESADO` = modelo actual de la cadena
+- Dirección y jefes D01, D05 y D15 = modelo actual de la cadena
 - `OC_M_MEDIO` = modelo en índice max(2, índice_actual) → step-5 por defecto
 - `OC_M_PRUEBAS` = modelo en índice max(1, índice_actual) → super-vl por defecto
 
@@ -73,6 +73,15 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 
 ## Cambios
 
+- **0.8.0**: corrección de fallos, con pruebas automáticas (`tools/prueba-scripts.ps1`).
+  - Respaldos: cada tarea tiene su carpeta (`_respaldo-borrados\<fecha_hora>\`); antes, la segunda tarea del día pisaba la copia buena de la primera. Se puede respaldar el proyecto entero con `.` y se rechazan las carpetas que contienen el proyecto, cuya copia no acababa nunca.
+  - Con OpenCode instalado por npm, el agente solo recibía la primera línea del prompt.
+  - Una aceptación correcta se daba por fallida en PowerShell 5.1 si algún programa escribía en stderr.
+  - El instalador estropeaba los acentos de `opencode.json` en PowerShell 5.1. Si no puede leer ese archivo, ahora avisa y no cambia nada.
+  - La configuración de una instalación nueva ya no incluye servidores MCP, rutas ni claves de relleno.
+  - El control de arranque comprueba primero lo local, sin gastar llamadas, y distingue la conexión rechazada de la saturación.
+  - El visor espera al resultado de la aceptación y se cierra también cuando la tarea falla.
+  - `oc-bucle.ps1`: `PAUSA` dejaba de pausar a los 36 segundos; `-MinutosRonda` y `-MinutosSinSalida` no tenían efecto por encima de 30 y 3 minutos; un `PARAR` antiguo terminaba el bucle siguiente nada más empezar.
 - **0.7.0**: el plugin pasa a llamarse `capataz` (antes `empresa-orquestador`). Cambian el nombre de instalación, la carpeta de registros y la marca de versión de los agentes; la funcionalidad es la misma.
 - **0.6.0**: nueva skill `generar-shorts`: método para producir vídeos cortos verticales con voz local (Chatterbox), Remotion y control de calidad automático. No incluye los scripts de vídeo, la plantilla ni los modelos.
 - **0.5.0**: filtro por departamento: `direccion` solo lanza jefes y comités, y cada jefe solo sus ramas, otros jefes y comités (permisos `subagent` en `opencode.json`). Los comités siguen viendo todo el catálogo.
@@ -86,13 +95,13 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 ## Limitaciones honestas
 
 - Control **blando**: un plugin no puede impedir su instalación y se pueden desactivar los hooks; el lanzador `oc-tarea.ps1` sí se niega a funcionar sin los requisitos.
-- macOS y Linux (PowerShell 7) están soportados en el código, pero solo se ha probado en Windows.
+- Con modelos reales solo se ha usado en Windows. En macOS y Linux (PowerShell 7) los scripts pasan las pruebas automáticas, que usan un OpenCode falso.
 - El reparto Dirección -> departamentos se ha probado con una tarea compuesta pequeña (dos proyectos; el registro mostró llamadas a jefe-d05, jefe-d11 y jefe-d08), no con tareas grandes.
 - Al matar el proceso hijo por silencio, la sesión ya enviada a OpenCode puede seguir ejecutándose en segundo plano (se observó que un hijo matado a 1 s terminó igualmente su trabajo). Un reintento puede por tanto duplicar acciones: redacta tareas idempotentes.
 - El control de arranque prueba los modelos NVIDIA en orden (ultra, super-vl, step-5, lightning; 30 s como máximo cada uno) y basta con que responda uno. Una clave inválida (401) sigue bloqueando. No se puede garantizar la disponibilidad de la capa gratuita de NVIDIA; al llegar a los modelos `opencode/*` el registro avisa con `AVISO TITULAR`.
 - El corte de reintentos 429 y el reparto por agente se han probado con simulaciones, todavía no con un 429 real de NVIDIA en una tarea grande.
 - Solo se comprueba que un modelo `nvidia/*` responde, no que sea gratuito (depende de tu cuenta).
-- El coste de contexto de los 321 agentes ya no aplica en Claude, porque no se cargan allí.
+- El coste de contexto de los 322 agentes ya no aplica en Claude, porque no se cargan allí.
 
 ## Licencia (resumen)
 
@@ -102,7 +111,7 @@ MIT. El catálogo deriva en gran parte de [msitarzewski/agency-agents](https://g
 - `.claude-plugin/marketplace.json`: marketplace `capataz` con un único plugin.
 - `plugins/capataz/`: el plugin (skill, hook de control, scripts, plantillas y agentes de OpenCode). Nada referencia rutas fuera de esta carpeta.
 - `docs/estructura.md`: mapa Dirección > jefes > ramas > agentes.
-- `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `convertir-agentes.mjs`.
+- `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `prueba-scripts.ps1` (scripts con un OpenCode falso, sin gastar modelos; necesita Node.js), `convertir-agentes.mjs`.
 
 ## Mantenimiento
 

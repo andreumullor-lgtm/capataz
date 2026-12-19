@@ -30,7 +30,7 @@ foreach ($f in $ficherosObligatorios) {
 $archivos = Get-ChildItem -Path $Proyecto -Recurse -File -Include $extensiones -ErrorAction SilentlyContinue |
   Where-Object {
     $ruta = $_.FullName.Substring($Proyecto.Length)
-    -not ($ignorar | Where-Object { $ruta -match [regex]::Escape("\$_\") })
+    -not ($ignorar | Where-Object { $ruta -match ('[\\/]' + [regex]::Escape($_) + '[\\/]') })
   }
 foreach ($t in $textosProhibidos) {
   $hallado = @($archivos | Select-String -SimpleMatch -Pattern $t -List)

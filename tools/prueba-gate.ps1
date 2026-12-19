@@ -9,7 +9,7 @@ $fallos = 0
 
 function Ejecutar([string]$sim) {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
-  $psi.FileName = "powershell"
+  $psi.FileName = (Get-Process -Id $PID).Path
   $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $script + '" -Modo sesion -SimularResultado ' + $sim
   $psi.UseShellExecute = $false
   $psi.RedirectStandardInput = $true

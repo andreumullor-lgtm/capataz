@@ -1,12 +1,12 @@
 {
   "name": "capataz",
-  "description": "Claude Code plans and verifies; OpenCode (NVIDIA models) executes through a company of 321 agents organised in departments.",
+  "description": "Claude Code plans and verifies; OpenCode (NVIDIA models) executes through a company of 322 agents organised in departments.",
   "owner": { "name": "andreumullor-lgtm" },
   "plugins": [
     {
       "name": "capataz",
       "source": "./plugins/capataz",
-      "description": "Skill and launcher to delegate tasks to OpenCode (NVIDIA models) with automatic backup, an executable acceptance script and 321 OpenCode agents bundled."
+      "description": "Skill and launcher to delegate tasks to OpenCode (NVIDIA models) with automatic backup, an executable acceptance script and 322 OpenCode agents bundled."
     }
   ]
 }

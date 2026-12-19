@@ -1,0 +1,31 @@
+name: pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: Windows PowerShell 5.1, os: windows-latest, ps: powershell }
+          - { nombre: PowerShell 7 en Windows, os: windows-latest, ps: pwsh }
+          - { nombre: PowerShell 7 en Linux, os: ubuntu-latest, ps: pwsh }
+          - { nombre: PowerShell 7 en macOS, os: macos-latest, ps: pwsh }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aceptacion del plugin
+        shell: bash
+        run: ${{ matrix.ps }} -NoProfile -ExecutionPolicy Bypass -File tools/aceptacion-plugin.ps1
+      - name: Scripts con un OpenCode falso
+        shell: bash
+        run: ${{ matrix.ps }} -NoProfile -ExecutionPolicy Bypass -File tools/prueba-scripts.ps1

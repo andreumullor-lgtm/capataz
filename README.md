@@ -81,7 +81,7 @@ The agents, the skill and the script messages are written in **Spanish**. The mo
 
 ## Known limits
 
-- Tested on Windows. macOS and Linux are supported in the code (PowerShell 7) but not yet tested; reports are welcome.
+- Used with real models on Windows only. On macOS and Linux (PowerShell 7) the scripts pass the automated tests, which use a fake OpenCode; reports are welcome.
 - Only NVIDIA models (with OpenCode free models as the last fallback). Other providers are not wired in yet.
 - Killing a silent child process may leave the OpenCode session running in the background, so a retry can repeat actions. Write idempotent tasks.
 - The free NVIDIA tier can queue or rate-limit requests; availability is not guaranteed.
