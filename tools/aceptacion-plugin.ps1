@@ -104,7 +104,7 @@ if ($env:PATRONES_PRIVADOS -and (Test-Path $env:PATRONES_PRIVADOS)) {
   $patrones += @(Get-Content -LiteralPath $env:PATRONES_PRIVADOS | Where-Object { $_.Trim() -ne '' } | ForEach-Object { [regex]::Escape($_.Trim()) })
 }
 $coincidencias = 0
-$archivos = Get-ChildItem $Raiz -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\(\.git|node_modules|_respaldo-borrados)\\' -and $_.FullName -notmatch '\\tools\\(genericizar|convertir-agentes)\.mjs$' }
+$archivos = Get-ChildItem $Raiz -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/](\.git|node_modules|_respaldo-borrados)[\\/]' -and $_.FullName -notmatch '[\\/]tools[\\/](genericizar|convertir-agentes)\.mjs$' }
 $propietario = (Get-Content (Join-Path $Raiz '.claude-plugin\marketplace.json') -Raw | ConvertFrom-Json).owner.name
 $permitenPropietario = @('marketplace.json', 'plugin.json', 'LICENSE', 'README.md')
 foreach ($a in $archivos) {
@@ -128,7 +128,7 @@ try {
 } catch { Falla "hooks.json no valido" }
 $pg = Join-Path $Raiz "tools\prueba-gate.ps1"
 if (Test-Path $pg) {
-  $salidaGate = & powershell -NoProfile -ExecutionPolicy Bypass -File $pg -Raiz $Raiz 2>&1
+  $salidaGate = & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File $pg -Raiz $Raiz 2>&1
   $salidaGate | ForEach-Object { Write-Host "INFO  $_" }
   if ($LASTEXITCODE -ne 0) { Falla "prueba-gate.ps1 falla" }
 } else { Falla "falta tools\prueba-gate.ps1" }

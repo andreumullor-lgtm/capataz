@@ -45,6 +45,7 @@ if (-not (Test-Path -LiteralPath $hall)) {
 function Log([string]$m) { $l = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Write-Host $l; Add-Content -LiteralPath $logB -Value $l -Encoding utf8 }
 function Latido { Set-Content -LiteralPath $latido -Value (Get-Date -Format "o") -Encoding ascii }
 function Contar-Hallazgos { @(Select-String -LiteralPath $hall -Pattern '^### VULN-' -ErrorAction SilentlyContinue).Count }
+function Hay-Parar { return (Test-Path -LiteralPath (Join-Path $dir "PARAR")) }
 function Matar-Arbol([int]$procId) { Detener-Arbol $procId }
 
 # Evitar que Windows suspenda el equipo durante el bucle (solo Windows).
@@ -72,6 +73,9 @@ $lista = @(
 )
 if ($Enfoques -and (Test-Path -LiteralPath $Enfoques)) { $lista = @(Get-Content -LiteralPath $Enfoques -Encoding utf8 | Where-Object { $_.Trim() }) }
 
+# Un PARAR de una ejecucion anterior terminaria este bucle nada mas empezar.
+if (Hay-Parar) { Remove-Item -LiteralPath (Join-Path $dir "PARAR") -Force; Log "Retirado un archivo PARAR de una ejecucion anterior" }
+
 $inicio = Get-Date
 $limite = $inicio.AddHours([Math]::Max($HorasMax, 0.01))
 $ronda = 0; $fallosSeg = 0; $sinNovedad = 0; $motivo = ""
@@ -80,7 +84,9 @@ Log ("INICIO bucle '{0}' proyecto={1} horasMax={2} minRonda={3} silencio={4} mod
 while ($true) {
   Latido
   if (Test-Path -LiteralPath (Join-Path $dir "PARAR")) { $motivo = "parado por el usuario (archivo PARAR)"; break }
-  while (Test-Path -LiteralPath (Join-Path $dir "PAUSA")) { Latido; Start-Sleep -Seconds 20; if ((Get-Date) -gt $limite) { break } }
+  # Sin -HorasMax no hay plazo: la pausa dura hasta que se borre PAUSA o se cree PARAR.
+  while ((Test-Path -LiteralPath (Join-Path $dir "PAUSA")) -and -not (Hay-Parar) -and -not ($HorasMax -gt 0 -and (Get-Date) -ge $limite)) { Latido; Start-Sleep -Seconds 5 }
+  if (Hay-Parar) { continue }
   # Nada de esto termina el bucle: solo PARAR. Se baja el ritmo o se espera la orden del usuario.
   if ($HorasMax -gt 0 -and (Get-Date) -ge $limite) {
     Log "PLAZO de $HorasMax h alcanzado: no lanzo mas rondas; espero la orden del usuario (archivo PARAR)"
@@ -133,9 +139,10 @@ Que revisaste, cuantos hallazgos nuevos (IDs), que quedo sin revisar.
   $outF = Join-Path $dir ("ronda-{0}.out" -f $ronda)
   $errF = Join-Path $dir ("ronda-{0}.err" -f $ronda)
   Log ("RONDA {0} enfoque='{1}' tope={2} min" -f $ronda, ($enfoque.Substring(0, [Math]::Min(60, $enfoque.Length))), $minTope)
-  $argl = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Proyecto "{1}" -Prompt "{2}" -Titulo "bucle-{3}-r{4}" -Modelo "{5}"' -f $ocTarea, $Proyecto, $promptF, ($Nombre -replace '[^A-Za-z0-9._-]', '_'), $ronda, $Modelo
+  $argl = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Proyecto "{1}" -Prompt "{2}" -Titulo "bucle-{3}-r{4}" -Modelo "{5}" -TiempoMax {6} -TiempoSinSalida {7}' -f $ocTarea, $Proyecto, $promptF, ($Nombre -replace '[^A-Za-z0-9._-]', '_'), $ronda, $Modelo, [int]($minTope * 60), ($MinutosSinSalida * 60)
   $opcVentana = @{}; if ($script:EsWindows) { $opcVentana.WindowStyle = "Hidden" }
   $p = Start-Process -FilePath (Obtener-PsExe) -ArgumentList $argl -PassThru @opcVentana -RedirectStandardOutput $outF -RedirectStandardError $errF
+  $null = $p.Handle   # sin esto, PowerShell 5.1 no devuelve ExitCode al terminar
   $t0 = Get-Date; $ultimoTam = -1; $ultimoCambio = Get-Date; $estadoR = "ok"
   while (-not $p.HasExited) {
     Start-Sleep -Seconds 15

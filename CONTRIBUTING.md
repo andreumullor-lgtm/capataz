@@ -23,13 +23,14 @@ mode: subagent          # only `direccion` is primary
 
 ## Before opening a pull request
 
-Run the repository checks. They must end with `ACEPTACION=OK`:
+Run the repository checks. They must end with `ACEPTACION=OK` and `PRUEBA-SCRIPTS=OK`:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/aceptacion-plugin.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/prueba-scripts.ps1
 ```
 
-Never commit API keys, personal paths or personal data. The check above scans for common secrets.
+Never commit API keys, personal paths or personal data. The first check scans for common secrets. The second one runs the scripts against a fake OpenCode: it needs Node.js, uses no models and takes about a minute.
 
 ## License
 
