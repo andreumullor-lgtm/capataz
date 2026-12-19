@@ -95,7 +95,7 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 ## Limitaciones honestas
 
 - Control **blando**: un plugin no puede impedir su instalación y se pueden desactivar los hooks; el lanzador `oc-tarea.ps1` sí se niega a funcionar sin los requisitos.
-- macOS y Linux (PowerShell 7) están soportados en el código, pero solo se ha probado en Windows.
+- Con modelos reales solo se ha usado en Windows. En macOS y Linux (PowerShell 7) los scripts pasan las pruebas automáticas, que usan un OpenCode falso.
 - El reparto Dirección -> departamentos se ha probado con una tarea compuesta pequeña (dos proyectos; el registro mostró llamadas a jefe-d05, jefe-d11 y jefe-d08), no con tareas grandes.
 - Al matar el proceso hijo por silencio, la sesión ya enviada a OpenCode puede seguir ejecutándose en segundo plano (se observó que un hijo matado a 1 s terminó igualmente su trabajo). Un reintento puede por tanto duplicar acciones: redacta tareas idempotentes.
 - El control de arranque prueba los modelos NVIDIA en orden (ultra, super-vl, step-5, lightning; 30 s como máximo cada uno) y basta con que responda uno. Una clave inválida (401) sigue bloqueando. No se puede garantizar la disponibilidad de la capa gratuita de NVIDIA; al llegar a los modelos `opencode/*` el registro avisa con `AVISO TITULAR`.
