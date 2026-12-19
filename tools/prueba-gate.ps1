@@ -3,7 +3,7 @@
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File tools\prueba-gate.ps1 [-Raiz <dir>]
 param([string]$Raiz = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = "Stop"
-$script = Join-Path (Resolve-Path $Raiz).Path "plugins\empresa-orquestador\scripts\gate-opencode.ps1"
+$script = Join-Path (Resolve-Path $Raiz).Path "plugins\capataz\scripts\gate-opencode.ps1"
 if (-not (Test-Path $script)) { Write-Host "FALLA no existe $script"; exit 1 }
 $fallos = 0
 

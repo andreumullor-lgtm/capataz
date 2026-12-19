@@ -1,4 +1,6 @@
-# empresa-orquestador
+# capataz
+
+> Formerly `empresa-orquestador` (renamed in 0.7.0). If you installed it under the old name, run `claude plugin marketplace remove empresa-orquestador` and install it again as shown below.
 
 **English** · [Español](README.es.md)
 
@@ -41,8 +43,8 @@ Without these the plugin refuses to run: a start-up check blocks the skill and t
 1. Add the plugin to Claude Code:
 
    ```powershell
-   claude plugin marketplace add andreumullor-lgtm/empresa-orquestador
-   claude plugin install empresa-orquestador@empresa-orquestador
+   claude plugin marketplace add andreumullor-lgtm/capataz
+   claude plugin install capataz@capataz
    ```
 
 2. Install the agents into OpenCode. **This changes your OpenCode configuration.** Existing agents with different content are backed up first. If you already have an `opencode.json`, it is backed up and only its `agents` block (model and permissions of the installed agents) is merged; everything else stays as it is. Try `-Simular` (dry run) first.

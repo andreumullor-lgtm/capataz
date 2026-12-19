@@ -1,4 +1,6 @@
-# empresa-orquestador (Claude Code + OpenCode + NVIDIA)
+# capataz (Claude Code + OpenCode + NVIDIA)
+
+> Antes se llamaba `empresa-orquestador` (renombrado en la 0.7.0). Si lo instalaste con el nombre antiguo, ejecuta `claude plugin marketplace remove empresa-orquestador` y vuelve a instalarlo como se indica abajo.
 
 [English](README.md) · **Español**
 
@@ -20,8 +22,8 @@ Sin esto el plugin no funciona: el control de arranque bloquea la skill y `oc-ta
 ## Instalación en Claude Code
 
 ```powershell
-claude plugin marketplace add andreumullor-lgtm/empresa-orquestador   # o una ruta local
-claude plugin install empresa-orquestador@empresa-orquestador
+claude plugin marketplace add andreumullor-lgtm/capataz   # o una ruta local
+claude plugin install capataz@capataz
 ```
 
 ## Instalar los agentes en OpenCode
@@ -44,11 +46,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar-agentes-ope
 
 Reparto: tarea **simple** = un proyecto y menos de 3 archivos (un único ejecutor más script); **compuesta** = 2 o más proyectos o 3 o más archivos (Dirección reparte con subagentes: jefe del departamento, ramas, y valida un departamento distinto). Los `comite-*` son de **consulta**: debaten y votan, no ejecutan. Los `council-*` no están incluidos (ver `EXCLUIDOS.md`).
 
-El registro de cada tarea va a `scripts/registros/` o, si no es escribible (la caché del plugin puede ser de solo lectura), a `%LOCALAPPDATA%\empresa-orquestador\registros` (en macOS/Linux, `~/.local/state/empresa-orquestador/registros`); también se puede fijar con `-Registros <ruta>`.
+El registro de cada tarea va a `scripts/registros/` o, si no es escribible (la caché del plugin puede ser de solo lectura), a `%LOCALAPPDATA%\capataz\registros` (en macOS/Linux, `~/.local/state/capataz/registros`); también se puede fijar con `-Registros <ruta>`.
 
 ## Ver el progreso en directo
 
-`scripts/ver-tareas.ps1` muestra el registro de las tareas en tiempo real y resalta en color los cambios de modelo, los cortes 429 y los avisos. Con `-Log <archivo>` sigue una sola tarea y termina al acabar (pensado para una pestaña de terminal por tarea); sin `-Log` sigue siempre la tarea más reciente de `scripts/registros/` o `%LOCALAPPDATA%\empresa-orquestador\registros` (o la carpeta de `-Registros <dir>`).
+`scripts/ver-tareas.ps1` muestra el registro de las tareas en tiempo real y resalta en color los cambios de modelo, los cortes 429 y los avisos. Con `-Log <archivo>` sigue una sola tarea y termina al acabar (pensado para una pestaña de terminal por tarea); sin `-Log` sigue siempre la tarea más reciente de `scripts/registros/` o `%LOCALAPPDATA%\capataz\registros` (o la carpeta de `-Registros <dir>`).
 
 ## Modelos y límites (v0.2.4)
 
@@ -71,6 +73,7 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 
 ## Cambios
 
+- **0.7.0**: el plugin pasa a llamarse `capataz` (antes `empresa-orquestador`). Cambian el nombre de instalación, la carpeta de registros y la marca de versión de los agentes; la funcionalidad es la misma.
 - **0.6.0**: nueva skill `generar-shorts`: método para producir vídeos cortos verticales con voz local (Chatterbox), Remotion y control de calidad automático. No incluye los scripts de vídeo, la plantilla ni los modelos.
 - **0.5.0**: filtro por departamento: `direccion` solo lanza jefes y comités, y cada jefe solo sus ramas, otros jefes y comités (permisos `subagent` en `opencode.json`). Los comités siguen viendo todo el catálogo.
 - **0.4.0**: los especialistas (catálogo y extras) no pueden lanzar subagentes (permiso `subagent` denegado en `opencode.json`); los agentes de reserva no se instalan por defecto (`-ConReserva`); el instalador fusiona el bloque `agents` en el `opencode.json` existente y guarda la versión; el control de arranque avisa si los agentes instalados están desactualizados; nuevo `secrets-credential-hygiene-engineer`.
@@ -96,15 +99,15 @@ Dirección y los jefes D01, D05 y D15 usan el modelo de la tarea; D08 y sus rama
 MIT. El catálogo deriva en gran parte de [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT); ver `THIRD-PARTY-NOTICES.md` en la raíz del repositorio y `opencode/agents/catalogo/LICENSE-agency-agents.txt`.
 ## Estructura del repositorio
 
-- `.claude-plugin/marketplace.json`: marketplace `empresa-orquestador` con un único plugin.
-- `plugins/empresa-orquestador/`: el plugin (skill, hook de control, scripts, plantillas y agentes de OpenCode). Nada referencia rutas fuera de esta carpeta.
+- `.claude-plugin/marketplace.json`: marketplace `capataz` con un único plugin.
+- `plugins/capataz/`: el plugin (skill, hook de control, scripts, plantillas y agentes de OpenCode). Nada referencia rutas fuera de esta carpeta.
 - `docs/estructura.md`: mapa Dirección > jefes > ramas > agentes.
 - `tools/`: `aceptacion-plugin.ps1` (comprobaciones del repositorio; exit 0 solo si todo pasa), `prueba-gate.ps1`, `convertir-agentes.mjs`.
 
 ## Mantenimiento
 
-Los agentes de `plugins/empresa-orquestador/opencode/agents/` se editan directamente. `tools/convertir-agentes.mjs` normaliza el frontmatter (name, description, mode) de un directorio de agentes; el paso de limpieza de datos privados del autor no se publica. Antes de aceptar cambios, ejecuta `powershell -NoProfile -ExecutionPolicy Bypass -File tools/aceptacion-plugin.ps1` (debe dar `ACEPTACION=OK`).
+Los agentes de `plugins/capataz/opencode/agents/` se editan directamente. `tools/convertir-agentes.mjs` normaliza el frontmatter (name, description, mode) de un directorio de agentes; el paso de limpieza de datos privados del autor no se publica. Antes de aceptar cambios, ejecuta `powershell -NoProfile -ExecutionPolicy Bypass -File tools/aceptacion-plugin.ps1` (debe dar `ACEPTACION=OK`).
 
-Nota: `convertir-agentes.mjs` viene de la versión previa del repositorio; sus rutas por defecto apuntan a ese diseño y habrá que adaptarlas (la salida de agentes ahora va a `plugins/empresa-orquestador/opencode/agents/{nucleo,catalogo}`).
+Nota: `convertir-agentes.mjs` viene de la versión previa del repositorio; sus rutas por defecto apuntan a ese diseño y habrá que adaptarlas (la salida de agentes ahora va a `plugins/capataz/opencode/agents/{nucleo,catalogo}`).
 
 Avisos y terceros: ver `THIRD-PARTY-NOTICES.md` y `EXCLUIDOS.md`. Licencia MIT (`LICENSE`).

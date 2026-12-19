@@ -10,7 +10,7 @@ $fallos = 0
 function Falla($m) { Write-Host "FALLA $m"; $script:fallos++ }
 
 # ---------- (b) frontmatter ----------
-$pl = "plugins\empresa-orquestador"
+$pl = "plugins\capataz"
 $dirs = @("$pl\opencode\agents\nucleo", "$pl\opencode\agents\catalogo", "$pl\opencode\agents\extras")
 $nombres = @{}; $total = 0
 $reEncabezado = "(?s)\A---\n(?<n>name: (?<nombre>[a-z0-9]+(?:-[a-z0-9]+)*)\n)(?<d>description: '(?:[^']|'')+'\n)(?<m>mode: (?<modo>primary|subagent)\n)---\n"

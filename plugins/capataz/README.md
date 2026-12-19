@@ -1,4 +1,4 @@
-# empresa-orquestador
+# capataz
 
 Claude Code plans and verifies; OpenCode (NVIDIA models) does the work through a company of department agents. Only `ACEPTACION=OK` from an external acceptance script counts as done.
 
@@ -6,5 +6,5 @@ Claude planifica y verifica; OpenCode (modelos NVIDIA) ejecuta repartiendo el tr
 
 Documentation / Documentación:
 
-- English: https://github.com/andreumullor-lgtm/empresa-orquestador#readme
-- Español: https://github.com/andreumullor-lgtm/empresa-orquestador/blob/main/README.es.md
+- English: https://github.com/andreumullor-lgtm/capataz#readme
+- Español: https://github.com/andreumullor-lgtm/capataz/blob/main/README.es.md

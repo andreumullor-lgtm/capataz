@@ -11,7 +11,7 @@
 #   La capa gratuita de NVIDIA puede encolar los modelos (fallo transitorio): el motivo lo indica y la cache de FALLO dura 2 min.
 #
 # Config de OpenCode = $env:OPENCODE_CONFIG_DIR o $HOME\.config\opencode.
-# Cache: $env:TEMP\empresa-orquestador-gate.json con {ok, motivo, epoch}. OK vale 15 min; FALLO vale 2 min.
+# Cache: $env:TEMP\capataz-gate.json con {ok, motivo, epoch}. OK vale 15 min; FALLO vale 2 min.
 # No imprime ni registra claves ni lee archivos de credenciales de OpenCode.
 param(
   [ValidateSet('sesion')][string]$Modo = 'sesion',
@@ -35,7 +35,7 @@ if ($modelosCadena -contains $Modelo) {
   $orden = $modelosCadena
 }
 $tmp = [IO.Path]::GetTempPath()
-$cacheFile = Join-Path $tmp 'empresa-orquestador-gate.json'
+$cacheFile = Join-Path $tmp 'capataz-gate.json'
 $ttlOk = 900      # 15 min
 $ttlFallo = 120   # 2 min
 
@@ -144,17 +144,17 @@ try {
     # Aviso (no bloquea) si los agentes instalados en OpenCode son de otra version del plugin.
     try {
       $vPlugin = (Get-Content -Raw -LiteralPath (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) '.claude-plugin') 'plugin.json') | ConvertFrom-Json).version
-      $fV = Join-Path (Join-Path (Config-OpenCode) 'agents') '.empresa-orquestador-version'
+      $fV = Join-Path (Join-Path (Config-OpenCode) 'agents') '.capataz-version'
       $vInst = if (Test-Path -LiteralPath $fV) { (Get-Content -Raw -LiteralPath $fV).Trim() } else { 'desconocida' }
       if (-not $SimularResultado -and $vPlugin -and $vInst -ne $vPlugin) {
-        $av = 'AVISO empresa-orquestador: los agentes instalados en OpenCode son de la version ' + (Limpiar $vInst 40) + ' y el plugin es la ' + (Limpiar $vPlugin 40) + '. Propon al usuario reinstalarlos con scripts/instalar-agentes-opencode.ps1 (modifica su configuracion de OpenCode; pide permiso). Se puede seguir trabajando.'
+        $av = 'AVISO capataz: los agentes instalados en OpenCode son de la version ' + (Limpiar $vInst 40) + ' y el plugin es la ' + (Limpiar $vPlugin 40) + '. Propon al usuario reinstalarlos con scripts/instalar-agentes-opencode.ps1 (modifica su configuracion de OpenCode; pide permiso). Se puede seguir trabajando.'
         Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $av + '"}}')
       }
     } catch { }
     exit 0
   }
   $mot = Limpiar $e.motivo 300
-  $txt = 'BLOQUEO empresa-orquestador: requisitos no cumplidos (' + $mot + '). No uses la skill orquestar-con-opencode ni lances oc-tarea.ps1 hasta resolverlo. Informa al usuario de que necesita OpenCode instalado, la API de NVIDIA funcionando y los agentes instalados en OpenCode (ver README, seccion Requisitos obligatorios).'
+  $txt = 'BLOQUEO capataz: requisitos no cumplidos (' + $mot + '). No uses la skill orquestar-con-opencode ni lances oc-tarea.ps1 hasta resolverlo. Informa al usuario de que necesita OpenCode instalado, la API de NVIDIA funcionando y los agentes instalados en OpenCode (ver README, seccion Requisitos obligatorios).'
   Write-Output ('{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' + $txt + '"}}')
   exit 0
 } catch {
